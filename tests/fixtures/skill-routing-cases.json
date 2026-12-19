@@ -1118,5 +1118,25 @@
     "id": "coordinated_plural_template_modifiers_archived_first",
     "prompt": "List Meta Ads archived and latest performance templates from our saved template library.",
     "expected": ["meta-copy"]
+  },
+  {
+    "id": "diagnosis_of_reported_error_stays_on_diagnosis",
+    "prompt": "Run a fresh diagnosis of why Meta is returning 429.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "leading_reconnect_wins_over_diagnosis_notice",
+    "prompt": "Reconnect Meta so I can view the diagnosis notification.",
+    "expected": ["adsagent-setup"]
+  },
+  {
+    "id": "trailing_notify_keeps_meta_write",
+    "prompt": "Pause this Meta campaign and notify me.",
+    "expected": ["meta-copy"]
+  },
+  {
+    "id": "meta_copy_recovery_stays_on_copy",
+    "prompt": "Recover my stalled Meta copy task.",
+    "expected": ["meta-copy"]
   }
 ]

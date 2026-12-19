@@ -25,5 +25,5 @@ Setup: `adsagent-setup`. Approvals and errors: `adsagent-approvals`.
 5. Reconcile tasks. Follow reconciled create/copy `next_action` once.
 
 Read [creation-and-copy-contract.md](creation-and-copy-contract.md) for
-creation, copy, and delivery; [update-contract.md](update-contract.md) for
+creation, copy, delivery, or recovery; [update-contract.md](update-contract.md) for
 existing entities or Ad copy; [templates](template-persistence-contract.md).

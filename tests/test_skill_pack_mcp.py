@@ -107,6 +107,18 @@ def test_stdio_probe_kills_child_that_ignores_terminate() -> None:
     assert time.monotonic() - started < 15
 
 
+def test_stdio_probe_keeps_only_a_bounded_stderr_tail() -> None:
+    import io
+
+    from scripts.probe_skill_pack_mcp_stdio import STDERR_TAIL_BYTES, _drain
+
+    noise = b"x" * (3 * STDERR_TAIL_BYTES) + b"final error"
+    sink = bytearray()
+    _drain(io.BytesIO(noise), sink)
+    assert len(sink) == STDERR_TAIL_BYTES
+    assert sink.endswith(b"final error")
+
+
 def test_get_hosted_mcp_urls_matches_public_mcp_json() -> None:
     payload = get_hosted_mcp_urls(ROOT)
     declared = json.loads((ROOT / "mcp.json").read_text(encoding="utf-8"))

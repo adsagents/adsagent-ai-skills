@@ -40,9 +40,15 @@ def _pump(stream, buffer: bytearray, stop: threading.Event) -> None:
         buffer.extend(chunk)
 
 
+STDERR_TAIL_BYTES = 64 * 1024
+
+
 def _drain(stream, sink: bytearray) -> None:
+    # Keep reading so the child never blocks on a full pipe, but retain only
+    # a bounded tail for the failure report.
     for chunk in iter(lambda: stream.read(4096), b""):
         sink.extend(chunk)
+        del sink[:-STDERR_TAIL_BYTES]
 
 
 def _wait_response(

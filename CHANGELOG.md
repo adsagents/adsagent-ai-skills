@@ -6,7 +6,8 @@ Resolve historical Codex review findings still present in the current pack:
 route a diagnosis request to setup, recovery, or notifications only when that
 is the requested action, and keep scheduled diagnoses on the refusing skill;
 stop a stalled docs MCP probe at its timeout, even when the child ignores
-terminate; and exercise unsafe reference rejection. Coordinated plural template
+terminate, while keeping only a bounded stderr tail; and exercise unsafe
+reference rejection. Coordinated plural template
 modifiers keep the router contract's order-independent `meta-copy` route.
 
 Clarify native read completeness and stale client-catalog fallback, scheduled

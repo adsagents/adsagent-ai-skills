@@ -28,16 +28,15 @@ _SCHEDULED = re.compile(
     re.IGNORECASE,
 )
 _NOTIFICATIONS = re.compile(
-    r"\b(?:notification|notify|webhook|feishu|telegram|email alert)\b|"
+    r"\b(?:notification|webhook|feishu|telegram|email alert)\b|"
     r"通知|飞书|电报|邮件告警",
     re.IGNORECASE,
 )
-# Subsets of the notification, reliability, and setup routes that defer a
-# diagnosis only when that intent, not the diagnosis, is the request.
-_DIAGNOSIS_RECOVERY = re.compile(
-    r"\b(?:timed[- ]out|retry|retry-after|429|503|"
-    r"verification_pending|operator review)\b|"
-    r"已超时|超时了|重试",
+# A diagnosis yields only to an explicit request for another action:
+# recovering or retrying an operation, or a setup action or notify request
+# that leads the prompt. An error merely being investigated does not count.
+_DIAGNOSIS_RECOVERY_REQUEST = re.compile(
+    r"\b(?:recover|retry|resume)\b|恢复|重试",
     re.IGNORECASE,
 )
 _DIAGNOSIS_NOTIFY_REQUEST = re.compile(
@@ -48,24 +47,26 @@ _DIAGNOSIS_NOTIFY_REQUEST = re.compile(
 )
 
 
-def _leads(intent: re.Pattern[str], subject: re.Pattern[str], prompt: str) -> bool:
-    first = intent.search(prompt)
-    other = subject.search(prompt)
-    return bool(first and other and first.start() < other.start())
-
-
-def _diagnosis_defers(prompt: str) -> bool:
-    """True when a diagnosis is only context for setup, recovery, or a notice.
+def _diagnosis_deferral(prompt: str) -> str | None:
+    """Return the skill a diagnosis prompt defers to, or None to keep it.
 
     A scheduled diagnosis never defers: it must reach the refusing skill.
     """
-    if _SCHEDULED.search(prompt):
-        return False
-    return bool(
-        _DIAGNOSIS_RECOVERY.search(prompt)
-        or _leads(_DIAGNOSIS_NOTIFY_REQUEST, _DIAGNOSIS, prompt)
-        or _leads(_SETUP, _DIAGNOSIS, prompt)
-    )
+    diagnosis = _DIAGNOSIS.search(prompt)
+    if diagnosis is None or _SCHEDULED.search(prompt):
+        return None
+    candidates: list[tuple[int, str]] = []
+    recovery = _DIAGNOSIS_RECOVERY_REQUEST.search(prompt)
+    if recovery:
+        candidates.append((recovery.start(), "adsagent-reliability"))
+    for pattern, skill in (
+        (_SETUP, "adsagent-setup"),
+        (_DIAGNOSIS_NOTIFY_REQUEST, "adsagent-notifications"),
+    ):
+        match = pattern.search(prompt)
+        if match and match.start() < diagnosis.start():
+            candidates.append((match.start(), skill))
+    return min(candidates)[1] if candidates else None
 
 
 _META = re.compile(
@@ -683,8 +684,8 @@ def expected_skill_activation(prompt: str) -> tuple[str, ...]:
 
     # Diagnosis wins over scheduling and channel routes: a request to put
     # a diagnosis on a schedule must land on the skill that refuses it.
-    if _DIAGNOSIS.search(prompt) and not _diagnosis_defers(prompt):
-        return ("adsagent-diagnosis",)
+    if _DIAGNOSIS.search(prompt):
+        return (_diagnosis_deferral(prompt) or "adsagent-diagnosis",)
     if _SCHEDULED.search(prompt):
         return ("agent-scheduled-tasks",)
     if _NOTIFICATIONS.search(prompt):

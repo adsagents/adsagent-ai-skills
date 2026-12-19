@@ -88,6 +88,7 @@ specified in [connection-routing.md](connection-routing.md).
 | Field | QuickCreate | Quick Copy |
 | --- | --- | --- |
 | `append_mode` | root `request.append_mode` | not accepted |
+| `target_*` | root `request.*`, as `append_mode` requires | advertised selectors only |
 | `campaign_count`, `adset_count` | `request.execution.*` | root `request.*` |
 | `ads_per_adset` | not accepted | root `request.*` |
 | `status_option` | not accepted | clone only |

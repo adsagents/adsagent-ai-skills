@@ -12,6 +12,12 @@ write read-back, required template guides, supported copy fields and statuses,
 fresh-copy Page selection, optional docs MCP dependencies, and Cursor/Claude
 installation examples.
 
+Keep QuickCreate `target_*` placement in the field table. Google Ads and TikTok
+name lookup is not enabled for every account: when `entities_lookup_by_name`
+is absent from the client-local catalog, ask for the exact ID instead of
+guessing. A test now parses every published JSON example and pins
+`enabledPlugins` to an object.
+
 ## 0.7.88 - 2026-10-23
 
 Meta `products_list` accepts an optional `view=refs` that returns only product

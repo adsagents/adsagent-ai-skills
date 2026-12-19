@@ -32,6 +32,42 @@ _NOTIFICATIONS = re.compile(
     r"通知|飞书|电报|邮件告警",
     re.IGNORECASE,
 )
+# Subsets of the notification, reliability, and setup routes that defer a
+# diagnosis only when that intent, not the diagnosis, is the request.
+_DIAGNOSIS_RECOVERY = re.compile(
+    r"\b(?:timed[- ]out|retry|retry-after|429|503|"
+    r"verification_pending|operator review)\b|"
+    r"已超时|超时了|重试",
+    re.IGNORECASE,
+)
+_DIAGNOSIS_NOTIFY_REQUEST = re.compile(
+    r"\bnotify\s+(?:me|us)\b|"
+    r"\bsend\s+(?:me|us)\s+an?\s+(?:notification|email alert)\b|"
+    r"通知我",
+    re.IGNORECASE,
+)
+
+
+def _leads(intent: re.Pattern[str], subject: re.Pattern[str], prompt: str) -> bool:
+    first = intent.search(prompt)
+    other = subject.search(prompt)
+    return bool(first and other and first.start() < other.start())
+
+
+def _diagnosis_defers(prompt: str) -> bool:
+    """True when a diagnosis is only context for setup, recovery, or a notice.
+
+    A scheduled diagnosis never defers: it must reach the refusing skill.
+    """
+    if _SCHEDULED.search(prompt):
+        return False
+    return bool(
+        _DIAGNOSIS_RECOVERY.search(prompt)
+        or _leads(_DIAGNOSIS_NOTIFY_REQUEST, _DIAGNOSIS, prompt)
+        or _leads(_SETUP, _DIAGNOSIS, prompt)
+    )
+
+
 _META = re.compile(
     r"\b(?:meta|facebook|fb)(?:\s+(?:ads?|ad\s*sets?|campaigns?|templates?))?\b|"
     r"脸书|Meta\s*广告",
@@ -414,21 +450,14 @@ def _has_direct_object_boundary(
         return True
     for coordinator in _ACTION_COORDINATOR.finditer(text):
         following = text[coordinator.end():]
+        if template_plural and _COMPOUND_TEMPLATE_MODIFIER.match(following):
+            continue
         prior_object = text[:coordinator.start()]
-        prior_analytics = bool(
+        if (
             _META_TEMPLATE_ANALYTICS_SIGNAL.search(prior_object)
             or _META_TEMPLATE_ANALYTICS_NOUN.search(prior_object)
-        )
-        prior_container = bool(
-            _META_TEMPLATE_ANALYTICS_CONTAINER.search(prior_object)
-        )
-        if (
-            template_plural
-            and _COMPOUND_TEMPLATE_MODIFIER.match(following)
-            and not (prior_analytics and prior_container)
+            or _META_TEMPLATE_ANALYTICS_CONTAINER.search(prior_object)
         ):
-            continue
-        if prior_analytics or prior_container:
             return True
     return False
 
@@ -654,11 +683,7 @@ def expected_skill_activation(prompt: str) -> tuple[str, ...]:
 
     # Diagnosis wins over scheduling and channel routes: a request to put
     # a diagnosis on a schedule must land on the skill that refuses it.
-    if _DIAGNOSIS.search(prompt) and not (
-        _NOTIFICATIONS.search(prompt)
-        or _RELIABILITY.search(prompt)
-        or _SETUP.search(prompt)
-    ):
+    if _DIAGNOSIS.search(prompt) and not _diagnosis_defers(prompt):
         return ("adsagent-diagnosis",)
     if _SCHEDULED.search(prompt):
         return ("agent-scheduled-tasks",)

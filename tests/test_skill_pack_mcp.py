@@ -88,6 +88,25 @@ def test_stdio_probe_timeout_terminates_child(capsys: pytest.CaptureFixture[str]
     assert "child stalled" in capsys.readouterr().err
 
 
+def test_stdio_probe_kills_child_that_ignores_terminate() -> None:
+    import time
+
+    from scripts.probe_skill_pack_mcp_stdio import probe
+
+    child = (
+        "import signal, sys, time\n"
+        "def late(*_):\n"
+        "    sys.stdout.write('late\\n'); sys.stdout.flush()\n"
+        "signal.signal(signal.SIGTERM, late)\n"
+        "print('ready', file=sys.stderr, flush=True)\n"
+        "time.sleep(60)\n"
+    )
+    started = time.monotonic()
+    with pytest.raises(TimeoutError):
+        probe([sys.executable, "-c", child], timeout=0.5)
+    assert time.monotonic() - started < 15
+
+
 def test_get_hosted_mcp_urls_matches_public_mcp_json() -> None:
     payload = get_hosted_mcp_urls(ROOT)
     declared = json.loads((ROOT / "mcp.json").read_text(encoding="utf-8"))

@@ -1095,8 +1095,28 @@
     "expected": ["adsagent-notifications"]
   },
   {
-    "id": "coordinated_archived_templates_preserve_analytics",
-    "prompt": "Show Meta Ads performance and archived templates.",
-    "expected": ["meta-insights"]
+    "id": "scheduled_diagnosis_with_notice_lands_on_diagnosis",
+    "prompt": "Schedule a weekly account health check and notify me on Telegram.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "diagnosis_timeout_parameter_stays_on_diagnosis",
+    "prompt": "Run an account audit with a 10-minute timeout.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "diagnosis_then_notice_stays_on_diagnosis",
+    "prompt": "Run a diagnosis and notify me on Telegram.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "coordinated_plural_template_modifiers_latest_first",
+    "prompt": "List Meta Ads latest performance and archived templates from our saved template library.",
+    "expected": ["meta-copy"]
+  },
+  {
+    "id": "coordinated_plural_template_modifiers_archived_first",
+    "prompt": "List Meta Ads archived and latest performance templates from our saved template library.",
+    "expected": ["meta-copy"]
   }
 ]

@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+Resolve historical Codex review findings still present in the current pack:
+route a diagnosis request to setup, recovery, or notifications only when that
+is the requested action, and keep scheduled diagnoses on the refusing skill;
+stop a stalled docs MCP probe at its timeout, even when the child ignores
+terminate, while keeping only a bounded stderr tail; and exercise unsafe
+reference rejection. Coordinated plural template
+modifiers keep the router contract's order-independent `meta-copy` route.
+
+Clarify native read completeness and stale client-catalog fallback, scheduled
+write read-back, required template guides, supported copy fields and statuses,
+fresh-copy Page selection, optional docs MCP dependencies, and Cursor/Claude
+installation examples.
+
+Keep QuickCreate `target_*` placement in the field table. Google Ads and TikTok
+name lookup is not enabled for every account: when `entities_lookup_by_name`
+is absent from the client-local catalog, ask for the exact ID instead of
+guessing. A test now parses every published JSON example and pins
+`enabledPlugins` to an object.
+
 ## 0.7.88 - 2026-10-23
 
 Meta `products_list` accepts an optional `view=refs` that returns only product

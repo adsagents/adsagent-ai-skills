@@ -1078,5 +1078,90 @@
     "id": "scheduled_diagnosis_lands_on_diagnosis",
     "prompt": "Schedule a weekly account health check.",
     "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "reconnect_before_diagnosis",
+    "prompt": "Reconnect Meta so I can run a diagnosis.",
+    "expected": ["adsagent-setup"]
+  },
+  {
+    "id": "diagnosis_timeout_recovery",
+    "prompt": "The diagnosis timed out; help me recover.",
+    "expected": ["adsagent-reliability"]
+  },
+  {
+    "id": "notify_after_diagnosis",
+    "prompt": "Notify me when the diagnosis finishes.",
+    "expected": ["adsagent-notifications"]
+  },
+  {
+    "id": "scheduled_diagnosis_with_notice_lands_on_diagnosis",
+    "prompt": "Schedule a weekly account health check and notify me on Telegram.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "diagnosis_timeout_parameter_stays_on_diagnosis",
+    "prompt": "Run an account audit with a 10-minute timeout.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "diagnosis_then_notice_stays_on_diagnosis",
+    "prompt": "Run a diagnosis and notify me on Telegram.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "coordinated_plural_template_modifiers_latest_first",
+    "prompt": "List Meta Ads latest performance and archived templates from our saved template library.",
+    "expected": ["meta-copy"]
+  },
+  {
+    "id": "coordinated_plural_template_modifiers_archived_first",
+    "prompt": "List Meta Ads archived and latest performance templates from our saved template library.",
+    "expected": ["meta-copy"]
+  },
+  {
+    "id": "diagnosis_of_reported_error_stays_on_diagnosis",
+    "prompt": "Run a fresh diagnosis of why Meta is returning 429.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "leading_reconnect_wins_over_diagnosis_notice",
+    "prompt": "Reconnect Meta so I can view the diagnosis notification.",
+    "expected": ["adsagent-setup"]
+  },
+  {
+    "id": "trailing_notify_keeps_meta_write",
+    "prompt": "Pause this Meta campaign and notify me.",
+    "expected": ["meta-copy"]
+  },
+  {
+    "id": "meta_copy_recovery_stays_on_copy",
+    "prompt": "Recover my stalled Meta copy task.",
+    "expected": ["meta-copy"]
+  },
+  {
+    "id": "diagnosis_after_setup_prerequisite_stays_on_diagnosis",
+    "prompt": "After OAuth is connected, run an account audit.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "diagnosis_of_failed_retry_stays_on_diagnosis",
+    "prompt": "Run a fresh diagnosis to find out why the last retry failed.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "recurring_diagnosis_without_schedule_word_lands_on_diagnosis",
+    "prompt": "Retry the account diagnosis every Monday.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "diagnosis_then_comma_notice_stays_on_diagnosis",
+    "prompt": "Run a diagnosis, then notify me.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "zh_diagnosis_timeout_recover",
+    "prompt": "诊断超时了，帮我恢复",
+    "expected": ["adsagent-reliability"]
   }
 ]

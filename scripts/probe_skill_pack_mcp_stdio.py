@@ -40,6 +40,17 @@ def _pump(stream, buffer: bytearray, stop: threading.Event) -> None:
         buffer.extend(chunk)
 
 
+STDERR_TAIL_BYTES = 64 * 1024
+
+
+def _drain(stream, sink: bytearray) -> None:
+    # Keep reading so the child never blocks on a full pipe, but retain only
+    # a bounded tail for the failure report.
+    for chunk in iter(lambda: stream.read(4096), b""):
+        sink.extend(chunk)
+        del sink[:-STDERR_TAIL_BYTES]
+
+
 def _wait_response(
     buffer: bytearray, wanted_id: int, timeout: float
 ) -> dict[str, Any]:
@@ -82,6 +93,11 @@ def probe(command: list[str], timeout: float) -> dict[str, Any]:
         target=_pump, args=(proc.stdout, buffer, stop), daemon=True
     )
     reader.start()
+    err = bytearray()
+    err_reader = threading.Thread(
+        target=_drain, args=(proc.stderr, err), daemon=True
+    )
+    err_reader.start()
     try:
         proc.stdin.write(
             _encode(
@@ -125,27 +141,31 @@ def probe(command: list[str], timeout: float) -> dict[str, Any]:
         tools = _wait_response(buffer, 2, timeout)
         return {"initialize": initialize, "tools": tools}
     except Exception:
-        err = b""
-        if proc.stderr is not None:
-            try:
-                err = proc.stderr.read() or b""
-            except OSError:
-                err = b""
+        _stop(proc)
+        err_reader.join(timeout=3)
         if err:
-            sys.stderr.write(err.decode("utf-8", errors="replace"))
+            sys.stderr.write(bytes(err).decode("utf-8", errors="replace"))
         raise
     finally:
         stop.set()
         try:
             proc.stdin.close()
-        except OSError:
+        except (OSError, ValueError):
             pass
-        proc.terminate()
-        try:
-            proc.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait(timeout=3)
+        _stop(proc)
+
+
+def _stop(proc: subprocess.Popen[bytes]) -> None:
+    # Only the pump threads read the child's pipes, so waiting here cannot
+    # block on a pipe read and the kill fallback always runs.
+    if proc.poll() is not None:
+        return
+    proc.terminate()
+    try:
+        proc.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=3)
 
 
 def main() -> int:

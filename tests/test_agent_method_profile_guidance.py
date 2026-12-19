@@ -216,6 +216,16 @@ class AgentMethodProfileGuidanceTests(unittest.TestCase):
             "skills/tiktok-insights/channel-contract.md",
         ):
             self.assertIn(sentence, self._read(path), path)
+        gated_fallback = (
+            "when `entities_lookup_by_name` is absent from the client-local "
+            "catalog, ask the user for the exact ID instead of guessing a match "
+            "from overview rows."
+        )
+        for path in (
+            "skills/google-ads-insights/query-contract.md",
+            "skills/tiktok-insights/channel-contract.md",
+        ):
+            self.assertIn(gated_fallback, self._read(path), path)
 
     def test_error_handoff_uses_only_opaque_support_ref(self) -> None:
         text = "\n".join(

@@ -130,6 +130,24 @@ class PublicReleaseContractTests(unittest.TestCase):
         ):
             self.assertNotIn(stale_term, text)
 
+    def test_published_json_examples_parse_and_enable_plugins_by_name(self) -> None:
+        import re
+
+        sources = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
+        blocks = 0
+        for source in sources:
+            text = source.read_text(encoding="utf-8")
+            for match in re.finditer(r"```json\n(.*?)```", text, re.S):
+                blocks += 1
+                with self.subTest(path=source.relative_to(ROOT).as_posix()):
+                    payload = json.loads(match.group(1))
+                    if isinstance(payload, dict) and "enabledPlugins" in payload:
+                        self.assertEqual(
+                            payload["enabledPlugins"], {"adsagent@adsagent": True}
+                        )
+        self.assertGreater(blocks, 0)
+        self.assertIn('"enabledPlugins": {"adsagent@adsagent": true}', self._read("README.md"))
+
     def test_codex_public_install_uses_anonymous_https_clone(self) -> None:
         readme = self._read("README.md")
 

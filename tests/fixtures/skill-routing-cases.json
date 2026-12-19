@@ -1138,5 +1138,30 @@
     "id": "meta_copy_recovery_stays_on_copy",
     "prompt": "Recover my stalled Meta copy task.",
     "expected": ["meta-copy"]
+  },
+  {
+    "id": "diagnosis_after_setup_prerequisite_stays_on_diagnosis",
+    "prompt": "After OAuth is connected, run an account audit.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "diagnosis_of_failed_retry_stays_on_diagnosis",
+    "prompt": "Run a fresh diagnosis to find out why the last retry failed.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "recurring_diagnosis_without_schedule_word_lands_on_diagnosis",
+    "prompt": "Retry the account diagnosis every Monday.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "diagnosis_then_comma_notice_stays_on_diagnosis",
+    "prompt": "Run a diagnosis, then notify me.",
+    "expected": ["adsagent-diagnosis"]
+  },
+  {
+    "id": "zh_diagnosis_timeout_recover",
+    "prompt": "诊断超时了，帮我恢复",
+    "expected": ["adsagent-reliability"]
   }
 ]

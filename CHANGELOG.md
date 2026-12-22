@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.89 - 2026-12-22
 
 Align tool references with the published services and add an OpenAI plugin
 package built from the shared skills.

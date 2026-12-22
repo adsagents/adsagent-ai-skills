@@ -66,7 +66,7 @@ If Google Ads MCP returns `429` with `mcp_fanout_detected`, do not backoff-retry
 
 ## Name Lookup
 
-To find campaigns, ad groups, or ads by name, call `entities_lookup_by_name`, then prepare the change from `prepare_groups`. Name lookup is not enabled for every account: when `entities_lookup_by_name` is absent from the client-local catalog, ask the user for the exact ID instead of guessing a match from overview rows.
+Google Ads has no dedicated name-lookup tool. To find a campaign, ad group, or ad by name, use the `search` filter of `google_ads_insights_overview_query` with the matching `group_by`. It matches cached rows only, so a missing match does not prove the entity does not exist. When there is no match or more than one, ask the user for the exact ID instead of guessing.
 
 ## User-Facing Output
 

@@ -112,6 +112,18 @@ def test_plan_and_window_errors_stop_instead_of_retrying() -> None:
         assert term in text, term
 
 
+def test_diagnosis_names_only_the_supported_connectors() -> None:
+    text = _bundle()
+
+    for term in (
+        "currently support only the Meta and TikTok connectors",
+        "The Google Ads connector does not offer them yet",
+        "cannot start a run",
+        "Google Ads has no diagnosis prepare path yet",
+    ):
+        assert term in text, term
+
+
 def test_contract_keeps_internal_scoring_details_out() -> None:
     text = _contract().lower()
 

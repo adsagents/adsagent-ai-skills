@@ -20,7 +20,7 @@ from validate_public_tool_manifests import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.7.88"
+VERSION = "0.7.89"
 MARKETPLACE_SOURCE = "./"
 # Concatenated so the Cursor manifest is the only image reference in the tree.
 CURSOR_LOGO_URL = "https://adsagent.md/static/favicon-192." + "png"
@@ -241,6 +241,7 @@ PUBLIC_SAFETY_PATHS = (
     "skills",
     "docs",
     "contracts",
+    "packaging",
     "submissions",
     ".github",
     "README.md",
@@ -504,7 +505,6 @@ META_COPY_TERMS = [
     "capabilities.delivery_mutations",
     "permission_action",
     "overview_update_adset_budget",
-    "overview_update_confirm",
     "overview_update_campaign_budget",
     "Never substitute",
     "destination.type=web|app",

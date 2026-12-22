@@ -8,7 +8,8 @@
         "meta-insights",
         "meta-copy",
         "adsagent-notifications",
-        "adsagent-approvals"
+        "adsagent-approvals",
+        "adsagent-diagnosis"
       ],
       "tools": [
         {
@@ -327,6 +328,160 @@
         {
           "name": "creatives_cloud_refresh",
           "required_capability": "mcp.read"
+        },
+        {
+          "name": "accounts_list_eligible_pages",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "diagnosis_get_report",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "diagnosis_get_status",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "diagnosis_list_reports",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "diagnosis_prepare_recommendation",
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "diagnosis_run",
+          "required_capability": "mcp.insights.pull"
+        },
+        {
+          "name": "diagnosis_update_schedule",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "launch_confirm",
+          "required_capability": "mcp.launch.confirm"
+        },
+        {
+          "name": "operations_confirm_ad_copy",
+          "required_capability": "mcp.launch.confirm"
+        },
+        {
+          "name": "operations_confirm_ad_copy_update",
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_ad_creative_replace",
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_ad_grouped_copy",
+          "required_capability": "mcp.launch.confirm"
+        },
+        {
+          "name": "operations_confirm_ad_page_replace",
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_ad_status",
+          "capability_gates": [
+            "delivery_mutations"
+          ],
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_ad_statuses",
+          "capability_gates": [
+            "delivery_mutations"
+          ],
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_ad_url_update",
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_adset_bid",
+          "capability_gates": [
+            "delivery_mutations"
+          ],
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_adset_budget",
+          "capability_gates": [
+            "delivery_mutations"
+          ],
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_adset_status",
+          "capability_gates": [
+            "delivery_mutations"
+          ],
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_campaign_budget",
+          "capability_gates": [
+            "delivery_mutations"
+          ],
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_campaign_budgets",
+          "capability_gates": [
+            "delivery_mutations"
+          ],
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_campaign_create",
+          "required_capability": "mcp.launch.confirm"
+        },
+        {
+          "name": "operations_confirm_campaign_recreate",
+          "required_capability": "mcp.launch.confirm"
+        },
+        {
+          "name": "operations_confirm_campaign_status",
+          "capability_gates": [
+            "delivery_mutations"
+          ],
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_entity_update",
+          "capability_gates": [
+            "delivery_mutations"
+          ],
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_product_delivery_pause",
+          "capability_gates": [
+            "delivery_mutations"
+          ],
+          "required_capability": "mcp.optimize.write"
+        },
+        {
+          "name": "operations_confirm_structure_clone",
+          "required_capability": "mcp.launch.confirm"
+        },
+        {
+          "name": "render_ad_previews",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "render_ads_console",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "render_performance_report",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "tasks_get_create_detail",
+          "required_capability": "mcp.read"
         }
       ]
     },
@@ -568,10 +723,6 @@
           "required_capability": "mcp.optimize.write"
         },
         {
-          "name": "entities_lookup_by_name",
-          "required_capability": "mcp.read"
-        },
-        {
           "name": "creatives_list"
         },
         {
@@ -604,7 +755,8 @@
         "adsagent-setup",
         "adsagent-reliability",
         "tiktok-insights",
-        "adsagent-approvals"
+        "adsagent-approvals",
+        "adsagent-diagnosis"
       ],
       "tools": [
         {
@@ -633,7 +785,11 @@
           "name": "templates_list"
         },
         {
-          "name": "insights_query_consistent"
+          "name": "insights_query_consistent",
+          "capability_gates": [
+            "agent_method_profile",
+            "mcp_authenticated"
+          ]
         },
         {
           "name": "insights_query_overview"
@@ -657,43 +813,86 @@
           "name": "campaigns_quick_create_revise"
         },
         {
-          "name": "operations_get"
+          "name": "operations_get",
+          "capability_gates": [
+            "agent_method_profile",
+            "copy_receipts",
+            "delivery_receipts",
+            "management_receipts",
+            "mcp_authenticated"
+          ]
         },
         {
           "name": "overview_get_live_configs"
         },
         {
-          "name": "copy_ad_quick_copy"
+          "name": "copy_ad_quick_copy",
+          "capability_gates": [
+            "agent_method_profile",
+            "copy_receipts",
+            "mcp_authenticated"
+          ]
         },
         {
-          "name": "copy_ad_clone_structure"
+          "name": "copy_ad_clone_structure",
+          "capability_gates": [
+            "agent_method_profile",
+            "copy_receipts",
+            "mcp_authenticated"
+          ]
         },
         {
-          "name": "campaigns_recreate_from_task"
+          "name": "campaigns_recreate_from_task",
+          "capability_gates": [
+            "agent_method_profile",
+            "copy_receipts",
+            "mcp_authenticated"
+          ]
         },
         {
           "name": "optimization_evaluate",
-          "capability_gate": "optimization",
+          "capability_gates": [
+            "agent_method_profile",
+            "management_receipts",
+            "mcp_authenticated",
+            "optimization"
+          ],
           "required_capability": "capabilities.agent_method_profile.optimization.available"
         },
         {
           "name": "notifications_list",
-          "capability_gate": "optimization",
+          "capability_gates": [
+            "agent_method_profile",
+            "management_receipts",
+            "mcp_authenticated",
+            "optimization"
+          ],
           "required_capability": "capabilities.agent_method_profile.optimization.available"
         },
         {
           "name": "optimization_prepare_action",
-          "capability_gate": "optimization",
+          "capability_gates": [
+            "agent_method_profile",
+            "management_receipts",
+            "mcp_authenticated",
+            "optimization"
+          ],
           "required_capability": "capabilities.agent_method_profile.optimization.available"
         },
         {
           "name": "mmp_insights_get_product_event_today",
-          "capability_gate": "mmp_aggregate_reads",
+          "capability_gates": [
+            "mcp_authenticated",
+            "mmp_aggregate_reads"
+          ],
           "required_capability": "capabilities.mmp_product_aggregate_reads.available"
         },
         {
           "name": "mmp_insights_query_product_event_summary",
-          "capability_gate": "mmp_aggregate_reads",
+          "capability_gates": [
+            "mcp_authenticated",
+            "mmp_aggregate_reads"
+          ],
           "required_capability": "capabilities.mmp_product_aggregate_reads.available"
         },
         {
@@ -720,7 +919,11 @@
         },
         {
           "name": "entities_lookup_by_name",
-          "required_capability": "mcp.read"
+          "capability_gates": [
+            "mcp_authenticated",
+            "name_lookup"
+          ],
+          "required_capability": "mcp_authenticated"
         },
         {
           "name": "creatives_list"
@@ -734,6 +937,54 @@
         {
           "name": "creatives_cloud_refresh",
           "capability_gate": "mcp_authenticated",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "diagnosis_get_report",
+          "capability_gates": [
+            "deep_diagnosis",
+            "mcp_authenticated"
+          ],
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "diagnosis_get_status",
+          "capability_gates": [
+            "deep_diagnosis",
+            "mcp_authenticated"
+          ],
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "diagnosis_list_reports",
+          "capability_gates": [
+            "deep_diagnosis",
+            "mcp_authenticated"
+          ],
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "diagnosis_prepare_recommendation",
+          "capability_gates": [
+            "deep_diagnosis",
+            "mcp_authenticated"
+          ],
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "diagnosis_run",
+          "capability_gates": [
+            "deep_diagnosis",
+            "mcp_authenticated"
+          ],
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "diagnosis_update_schedule",
+          "capability_gates": [
+            "deep_diagnosis",
+            "mcp_authenticated"
+          ],
           "required_capability": "mcp_authenticated"
         }
       ]

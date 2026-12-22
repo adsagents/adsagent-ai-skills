@@ -7,7 +7,7 @@ description: Use when the user requests a deep diagnosis, audit, or account heal
 
 Follow [routing](connection-routing.md) and [data rules](data-boundary.md).
 
-Shared by the Meta, Google Ads, and TikTok connectors.
+Supported on Meta and TikTok only.
 
 1. Only when the user asks for a diagnosis. Never on a schedule.
 2. `diagnosis_get_status` first; confirm, then `diagnosis_run`.

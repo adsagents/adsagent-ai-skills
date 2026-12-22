@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+## 0.7.89 - 2026-12-22
+
+Version 0.7.89 aligns tool references with the published services and adds an
+OpenAI plugin package built from the shared skills.
+
+- Check `diagnosis_*`, `render_*`, and `launch_*` references, and register the
+  ten tools that the earlier check skipped.
+- Google Ads has no name-lookup tool. Name searches now use the `search` filter
+  of `google_ads_insights_overview_query`.
+- Deep diagnosis supports the Meta and TikTok connectors only. The contract also
+  covers connections that can read reports but cannot start a run.
+- Meta confirmations use the exact `confirm_tool` in the prepare result, normally
+  an operation-specific `operations_confirm_*` tool. `overview_update_confirm` and
+  `products_delivery_pause_confirm` remain compatibility fallbacks.
+- Match the capability gates of eleven TikTok tools to the published manifest.
+- Add shared Meta workflows, an approval card guide, and a chart and freshness
+  guide. Claude, Cursor, and ChatGPT use the same files.
+- Add `packaging/openai/meta` and `scripts/build_openai_plugin_zip.py`. The script
+  builds a standalone ZIP or refreshes a downloaded release ZIP. It rejects
+  cross-channel references, deprecated or unavailable tools, broken links, and
+  skills of 25 KB or more.
+
 Resolve historical Codex review findings still present in the current pack:
 route a diagnosis request to setup, recovery, or notifications only when that
 is the requested action, and keep scheduled diagnoses on the refusing skill;
@@ -15,11 +37,10 @@ write read-back, required template guides, supported copy fields and statuses,
 fresh-copy Page selection, optional docs MCP dependencies, and Cursor/Claude
 installation examples.
 
-Keep QuickCreate `target_*` placement in the field table. Google Ads and TikTok
-name lookup is not enabled for every account: when `entities_lookup_by_name`
-is absent from the client-local catalog, ask for the exact ID instead of
-guessing. A test now parses every published JSON example and pins
-`enabledPlugins` to an object.
+Keep QuickCreate `target_*` placement in the field table. TikTok name lookup is
+not enabled for every account: when `entities_lookup_by_name` is absent from
+the client-local catalog, ask for the exact ID instead of guessing. A test now
+parses every published JSON example and pins `enabledPlugins` to an object.
 
 ## 0.7.88 - 2026-10-23
 

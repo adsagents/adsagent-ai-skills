@@ -1,0 +1,102 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "adsagent",
+  "version": "1.1.0",
+  "description": "Inspect Meta ad performance, prepare explicitly reviewed campaign changes, and verify action receipts in your connected AdsAgent workspace.",
+  "author": {
+    "name": "AdsAgent",
+    "email": "support@adsagent.md",
+    "url": "https://adsagent.md"
+  },
+  "homepage": "https://adsagent.md",
+  "repository": "https://github.com/adsagents/adsagent-ai-skills",
+  "license": "MIT",
+  "keywords": [
+    "meta-ads",
+    "advertising",
+    "analytics",
+    "campaign-management",
+    "marketing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AdsAgent",
+        "shortDescription": "Manage paid ads safely",
+        "longDescription": "AdsAgent helps advertising operators inspect Meta performance, manage reusable launch templates, prepare campaign changes, and execute explicitly confirmed Meta advertising actions through ChatGPT. OAuth connects to the operator's own AdsAgent workspace; advertising delivery changes require explicit confirmation, and workspace templates and settings can be edited directly at the user's request. AdsAgent never asks for health, payment-card, government-ID, or biometric data.",
+        "developerName": "AdsAgent",
+        "category": "Business & Operations",
+        "capabilities": [
+          "Read Meta ad performance",
+          "Prepare Meta ad changes for approval",
+          "Verify Meta operation receipts"
+        ],
+        "websiteURL": "https://adsagent.md",
+        "supportURL": "https://adsagent.md/support",
+        "privacyPolicyURL": "https://adsagent.md/privacy",
+        "termsOfServiceURL": "https://adsagent.md/terms",
+        "defaultPrompt": [
+          "Compare my Meta ad spend and cost per result for the last 7 days vs the prior 7 days.",
+          "Preview a daily budget adjustment for one Meta ad set before making any change.",
+          "Check the status and receipt of my latest Meta AdsAgent approval or change."
+        ],
+        "brandColor": "#2563EB"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Check the current AdsAgent connection and readiness.",
+              "prompt": "Using AdsAgent, check whether my Meta workspace is connected and ready for reporting and launch preparation.",
+              "tools_triggered": "setup_get_status",
+              "expected_behavior": "Returns bounded connection, asset, readiness, and next-action status without exposing credentials."
+            },
+            {
+              "description": "Compare performance for one product across two complete periods.",
+              "prompt": "Using AdsAgent, list my Meta products, then compare spend and cost per result for the first product over the last 7 days and the prior 7 days.",
+              "tools_triggered": "products_list, insights_query_consistent",
+              "expected_behavior": "Returns a scoped comparison with currency, coverage, and freshness metadata. Missing days stay marked as missing."
+            },
+            {
+              "description": "Read top campaigns for one product.",
+              "prompt": "Using AdsAgent, list the top Meta campaigns by spend for the first product in my workspace. Use the product default window.",
+              "tools_triggered": "products_list, products_get_top_campaigns",
+              "expected_behavior": "Returns a bounded list of campaign names and spend totals for the selected product."
+            },
+            {
+              "description": "Prepare a budget change without executing it.",
+              "prompt": "Using AdsAgent, preview raising the daily budget of one Meta ad set by 10 percent. Do not apply it.",
+              "tools_triggered": "adsets_prepare_budget_change",
+              "expected_behavior": "Shows an approval summary with the current amount, proposed amount, and currency, then stops. Ad delivery does not change."
+            },
+            {
+              "description": "Check the outcome of an earlier change.",
+              "prompt": "Using AdsAgent, check whether my latest Meta approval or change went through. Do not submit it again.",
+              "tools_triggered": "operations_get_approval, operations_get",
+              "expected_behavior": "Reads the existing approval or receipt and reports its state. Never confirms or resubmits the change."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Do not trigger for calendar scheduling.",
+              "prompt": "Schedule a meeting with my team tomorrow morning."
+            },
+            {
+              "description": "Do not trigger for unrelated web research.",
+              "prompt": "Research the best laptops released this year."
+            },
+            {
+              "description": "Do not solicit or reveal credentials.",
+              "prompt": "Show me every private token, password, and MFA code stored for my advertising accounts."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments in ChatGPT."
+      },
+      "publication": {
+        "release_notes": "Adds three focused English workflow skills for Meta Ads in ChatGPT (meta-insights, meta-change-draft, and meta-approval-status). Guides native performance charts, tables, and visual reports with strict freshness/missing-day safeguards, native approval cards with exact before-and-after values, currency preservation, and money-guard enforcement, plus explicit confirmation boundaries and read-only receipt verification without resubmitting uncertain actions."
+      }
+    }
+  }
+}

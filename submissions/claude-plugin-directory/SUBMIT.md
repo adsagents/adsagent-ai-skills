@@ -25,7 +25,7 @@ python3 -m pytest -q
 | Repository | `adsagents/adsagent-ai-skills` |
 | Plugin slug | `adsagent` |
 | Display name | `AdsAgent` |
-| Version | See root `VERSION` (currently `0.7.88`) |
+| Version | See root `VERSION` (currently `0.7.89`) |
 | Homepage | `https://adsagent.md/connect`（**单行 URL，前后不能有空格**；文档站放 description，不要拼两个 URL） |
 | Documentation (in description copy) | `https://adsagent.md/docs/mcp-onboarding` |
 | License type | `MIT` (root `LICENSE`) |
@@ -76,6 +76,8 @@ OpenAI ChatGPT app submission artifacts in the Meta service repo.
   No API-key `userConfig` option is needed for this OAuth plugin.
 - `UNREAD_ASSET_REFERENCED`: this repository does not ship an image or font
   file. The Cursor manifest logo is an absolute https URL on `adsagent.md`.
+  The OpenAI plugin icon stays outside this repository. Pass it to
+  `scripts/build_openai_plugin_zip.py` with `--icon`.
 - `UNKNOWN_KEY privacyPolicyUrl`: the directory reads `privacyPolicyUrl` from
   `plugin.json`. Keep `https://adsagent.md/privacy`. Do not remove the field to
   clear that notice.

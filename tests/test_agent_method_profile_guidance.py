@@ -212,7 +212,6 @@ class AgentMethodProfileGuidanceTests(unittest.TestCase):
         )
         for path in (
             "skills/meta-insights/query-contract.md",
-            "skills/google-ads-insights/query-contract.md",
             "skills/tiktok-insights/channel-contract.md",
         ):
             self.assertIn(sentence, self._read(path), path)
@@ -221,11 +220,18 @@ class AgentMethodProfileGuidanceTests(unittest.TestCase):
             "catalog, ask the user for the exact ID instead of guessing a match "
             "from overview rows."
         )
-        for path in (
-            "skills/google-ads-insights/query-contract.md",
-            "skills/tiktok-insights/channel-contract.md",
-        ):
-            self.assertIn(gated_fallback, self._read(path), path)
+        self.assertIn(
+            gated_fallback,
+            self._read("skills/tiktok-insights/channel-contract.md"),
+        )
+
+    def test_google_name_search_uses_a_published_tool(self) -> None:
+        text = self._read("skills/google-ads-insights/query-contract.md")
+        self.assertNotIn("entities_lookup_by_name", text)
+        self.assertIn(
+            "`search` filter of `google_ads_insights_overview_query`", text
+        )
+        self.assertIn("ask the user for the exact ID instead of guessing", text)
 
     def test_error_handoff_uses_only_opaque_support_ref(self) -> None:
         text = "\n".join(

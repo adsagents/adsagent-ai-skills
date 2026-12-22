@@ -2,6 +2,8 @@
 
 Use bounded aggregates and public handles. Never expose rows, schemas, or diagnostics.
 
+For a compact end-to-end read, follow [performance-workflow.md](performance-workflow.md). For KPI cards, tables, charts, and previews, follow [insights-visual-guide.md](insights-visual-guide.md). This contract governs query shape, completeness, and recovery.
+
 ## Scope And Routing
 
 Missing scope: run `setup_get_status`, then `products_list`; ask for scope and dates.

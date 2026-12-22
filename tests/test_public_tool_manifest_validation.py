@@ -87,6 +87,42 @@ def test_unregistered_ghost_tool_fails_before_manifest_lookup() -> None:
         validate_documented_tool_names(text, {"overview_get_live_configs"})
 
 
+@pytest.mark.parametrize(
+    "name", ["diagnosis_ghost", "render_ghost_view", "launch_ghost"]
+)
+def test_every_tool_family_is_checked(name: str) -> None:
+    with pytest.raises(ManifestValidationError, match=name):
+        validate_documented_tool_names(f"Call `{name}`.", {"launch_confirm"})
+
+
+def test_diagnosis_result_codes_are_not_tools() -> None:
+    assert documented_tool_names(
+        "`diagnosis_not_in_plan` `diagnosis_in_progress` `launch_readiness`"
+    ) == set()
+
+
+def test_channel_contracts_match_published_availability() -> None:
+    names = {
+        channel: {tool["name"]: tool for tool in contract["tools"]}
+        for channel, contract in _contract()["channels"].items()
+    }
+    diagnosis = {
+        channel: {name for name in tools if name.startswith("diagnosis_")}
+        for channel, tools in names.items()
+    }
+    assert len(diagnosis["meta"]) == 6
+    assert diagnosis["tiktok"] == diagnosis["meta"]
+    assert diagnosis["google"] == set()
+    assert "entities_lookup_by_name" not in names["google"]
+    assert names["tiktok"]["operations_get"]["capability_gates"] == [
+        "agent_method_profile",
+        "copy_receipts",
+        "delivery_receipts",
+        "management_receipts",
+        "mcp_authenticated",
+    ]
+
+
 def test_release_validation_requires_all_three_channels() -> None:
     with pytest.raises(
         ManifestValidationError,
@@ -120,7 +156,7 @@ def test_gate_normalization_accepts_singular_and_list_formats(
     tmp_path: Path,
 ) -> None:
     payload = _manifest_for("tiktok")
-    singular = _tool(payload, "optimization_evaluate")
+    singular = _tool(payload, "setup_begin_channel_connect")
     singular["capability_gate"] = singular.pop("capability_gates")[0]
     legacy = _tool(payload, "support_report_error")
     legacy.pop("capability_gates")

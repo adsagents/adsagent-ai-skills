@@ -1,10 +1,12 @@
 # Deep Diagnosis Contract
 
-Deep diagnosis （深度诊断） is one account-wide check across the connected
-channels. The `diagnosis_*` tools have the same names and behavior on the
-Meta, Google Ads, and TikTok connectors; use one connected connector for
-status, run, and report reads. The server returns structured findings.
-Writing the explanation for the user is your job in the conversation.
+Deep diagnosis （深度诊断） is one account-wide check. The `diagnosis_*` tools
+currently support only the Meta and TikTok connectors, with the same names
+and behavior on both. The Google Ads connector does not offer them yet: say
+so plainly and offer ordinary Google Ads reads instead. Use one connected
+Meta or TikTok connector for status, run, and report reads. The server
+returns structured findings. Writing the explanation for the user is your
+job in the conversation.
 
 ## When to call
 
@@ -19,6 +21,9 @@ Writing the explanation for the user is your job in the conversation.
 - If the `diagnosis_*` tools are not advertised on the connector, deep
   diagnosis is not available for that account yet. Say so plainly. Do not
   simulate a diagnosis or invent a score from ordinary insights reads.
+- If only the report reads are advertised and `diagnosis_run` is absent,
+  this connection can read saved reports but cannot start a run. Read the
+  latest report and say that a new run is not available here.
 
 ## Run flow
 
@@ -73,6 +78,9 @@ Writing the explanation for the user is your job in the conversation.
 - `recommendation_other_channel`: the recommendation belongs to another
   channel. Switch to that channel's connector and prepare it there with
   the same references; do not force it through the current connector.
+  Google Ads has no diagnosis prepare path yet: present that
+  recommendation as advice, and use the Google Ads prepare tools only for
+  a separate change the user asks for.
 - `recommendation_stale`: the underlying state has changed since the
   report. Re-check the current state with the channel's read tools, or
   offer a new diagnosis when a run is available. Do not reuse the stale

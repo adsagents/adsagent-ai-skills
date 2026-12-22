@@ -76,6 +76,8 @@ OpenAI ChatGPT app submission artifacts in the Meta service repo.
   No API-key `userConfig` option is needed for this OAuth plugin.
 - `UNREAD_ASSET_REFERENCED`: this repository does not ship an image or font
   file. The Cursor manifest logo is an absolute https URL on `adsagent.md`.
+  The OpenAI plugin icon stays outside this repository. Pass it to
+  `scripts/build_openai_plugin_zip.py` with `--icon`.
 - `UNKNOWN_KEY privacyPolicyUrl`: the directory reads `privacyPolicyUrl` from
   `plugin.json`. Keep `https://adsagent.md/privacy`. Do not remove the field to
   clear that notice.

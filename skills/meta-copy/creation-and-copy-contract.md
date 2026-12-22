@@ -2,6 +2,8 @@
 
 For new template-based campaigns, read [create-plan-contract.md](create-plan-contract.md) for ranked creatives, media groups, names, revision and partial completion.
 
+Present every draft with [approval-card-guide.md](approval-card-guide.md). Confirm, decline, or check a receipt with [approval-status-workflow.md](approval-status-workflow.md).
+
 ## Route
 
 - One Ad: `copy_ad_quick_copy`.
@@ -118,7 +120,7 @@ On bounded `invalid_fields` (including `expected_path` when present), rerun prep
 
 Finish pages serially; preserve every `ad_id` and deduplicate only exact Ad names. `ad_num` duplicates one source Ad; multiple distinct source Ads use `grouped_plan` for 1-1-N or 1-N-1. Do not fall back to a client-built multi-stage copy.
 
-First Ad seeds Campaign settings; each AdSet's first seeds its settings. Show one paused-by-default approval summary with every `settings_source_ad_id`. Confirm once with the confirmation tool named in the prepare result's `next_action`; never reuse a confirm token. Compare `countries_override`, `worldwide_override=true`, `excluded_countries_override`, and `geo_targeting_override`.
+First Ad seeds Campaign settings; each AdSet's first seeds its settings. Show one paused-by-default approval summary with every `settings_source_ad_id`. Confirm once with the exact confirmation tool named in the prepare result (`confirm_tool`); never reuse a confirm token. Compare `countries_override`, `worldwide_override=true`, `excluded_countries_override`, and `geo_targeting_override`.
 
 If the user omits its Campaign, AdSet, or template reference, stop before preparing. Ask for one concrete reference; never invent objective, budget, bid, app/pixel, placements, compliance, or naming settings.
 
@@ -143,7 +145,7 @@ For pausing every live ACTIVE Campaign under one or more saved products:
 1. `products_list` (with `view=refs` when only identities are needed) to resolve `product_ref` values.
 2. `products_delivery_pause_prepare(product_refs=[...], expected_scope=all_live_active_campaigns)`.
 3. Show grouped live campaigns, exclusions (`mapping_required`, `no_routable_token`, `already_paused`, budget drift), and `mutation_count`.
-4. After explicit approval, `products_delivery_pause_confirm(confirm_token=pd_confirm_*)` once; `products_delivery_pause_deny` discards.
+4. After explicit approval, call the exact returned `confirm_tool` (`operations_confirm_product_delivery_pause`) once with its `approval_ref` and `expected_plan_digest`; `operations_deny_approval` discards. Use the older `products_delivery_pause_confirm` or `products_delivery_pause_deny` only when the response names it and returns no `confirm_tool`.
 
 Never fan out per-campaign `overview_update_campaign_status` prepares when the product pause tool is available. Confirm mutates only the immutable prepared set.
 
@@ -151,7 +153,7 @@ Never fan out per-campaign `overview_update_campaign_status` prepares when the p
 
 When advertised, prefer the prepare-only tools; each saves one approval draft
 and never changes delivery. Apply only after explicit user approval with
-the operation-specific confirmation tool named in the prepare result's `next_action` (`operations_deny_approval` discards):
+the exact `confirm_tool` in the prepare result, an operation-specific `operations_confirm_*` tool (`operations_deny_approval` discards):
 
 - Campaign status: `campaigns_prepare_status_change`.
 - Ad Set status: `adsets_prepare_status_change`.
@@ -161,7 +163,7 @@ the operation-specific confirmation tool named in the prepare result's `next_act
 - Ad Set bid: `adsets_prepare_bid_change`.
 - Ad status: `ads_prepare_status_change`.
 
-Otherwise use the older entrypoints, each confirmed with the tool named in the prepare result's `next_action` (`overview_update_confirm`):
+Otherwise use the older entrypoints. Confirm them the same way, with the exact returned `confirm_tool`; `overview_update_confirm` is a compatibility fallback only when the response names it and returns no `confirm_tool`:
 
 - Campaign status: `overview_update_campaign_status`.
 - Campaign budget: `overview_update_campaign_budget`.

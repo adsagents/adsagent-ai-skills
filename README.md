@@ -130,6 +130,23 @@ Claude connection controls are documented in the official
 [custom connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 and [Claude Code MCP guide](https://code.claude.com/docs/en/mcp).
 
+## Build the OpenAI plugin package
+
+`scripts/build_openai_plugin_zip.py` builds the Meta plugin ZIP for ChatGPT
+from the shared files in `skills/`. Packaging metadata is in
+`packaging/openai/meta/`.
+
+```bash
+# Standalone package. The icon is optional and is not stored in this repository.
+python3 scripts/build_openai_plugin_zip.py --channel meta --out plugin.zip --icon icon-file
+
+# Refresh the skills in a release ZIP downloaded from the developer portal.
+python3 scripts/build_openai_plugin_zip.py --merge-release-zip release.zip --out merged.zip
+```
+
+The script writes a ZIP only when its offline checks pass. Add
+`--tool-manifest FILE` to compare every tool with a generated tool reference.
+
 ## Official MCP Registry manifests
 
 Three hosted-server manifests record the existing `md.adsagent/*` entries in the
@@ -148,7 +165,7 @@ the hosted advertising backends are proprietary.
 | `adsagent-notifications` | Inspect alerts, request an alert refresh, and explain supported MCP Events or retired integrations. |
 | `adsagent-approvals` | Shared prepare, approval, and confirm rules: `needs_input`, dry-run (`validate_only`) rejections, amount-guard refusals, error classes, and never replaying a write whose result is unknown. |
 | `adsagent-reliability` | Respect retry, backoff, session refresh, and concurrency limits. |
-| `adsagent-diagnosis` | Run a user-requested deep diagnosis (account health check) across channels, explain the structured report, and route its recommendations through prepare and approval. |
+| `adsagent-diagnosis` | Run a user-requested deep diagnosis (account health check) on Meta or TikTok, explain the structured report, and route its recommendations through prepare and approval. |
 | `agent-scheduled-tasks` | Design, create, verify, update, pause, and delete agent-owned scheduled tasks without confusing reminders with execution proof. |
 | `meta-insights` | Ask performance and MMP questions without overloading the server. |
 | `meta-copy` | Create, copy, and change Meta campaigns, ad sets, and ads (unified update, ad copy read and edit) with confirmation and operator-review safety. |

@@ -107,6 +107,8 @@ def test_meta_delivery_write_matrix_stops_on_unsupported_object_fields():
         "Ad status: `overview_update_ad_status`",
         "Campaign bid is unsupported",
         "Ad budget and Ad bid are unsupported",
-        "(`overview_update_confirm`)",
+        "the exact `confirm_tool` in the prepare result",
+        "`overview_update_confirm` is a compatibility fallback only",
+        "(`operations_confirm_product_delivery_pause`) once",
     ):
         assert required in text

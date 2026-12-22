@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "adsagent": {
+      "type": "streamable-http",
+      "url": "https://adsagent.md/mcp/v2",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://adsagent.md/oauth/authorize",
+            "tokenUrl": "https://adsagent.md/oauth/token",
+            "registrationUrl": "https://adsagent.md/oauth/register",
+            "client": {
+              "mode": "dcr"
+            },
+            "baseScopes": [
+              "mcp",
+              "mcp.optimize.write"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

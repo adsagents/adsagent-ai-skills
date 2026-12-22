@@ -12,8 +12,12 @@ from typing import Any
 
 try:
     from skill_contract import SkillContractError, read_skill_bundle
+    from tool_identifiers import INLINE_CODE_IDENTIFIER_RE, NON_TOOL_IDENTIFIERS, TOOL_PREFIXES
 except ModuleNotFoundError:  # Imported as scripts.validate_public_tool_manifests.
     from scripts.skill_contract import SkillContractError, read_skill_bundle
+    from scripts.tool_identifiers import (
+        INLINE_CODE_IDENTIFIER_RE, NON_TOOL_IDENTIFIERS, TOOL_PREFIXES,
+    )
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,48 +25,6 @@ CHANNELS = ("meta", "google", "tiktok")
 DEPRECATED_TOOLS_PATH = ROOT / "contracts" / "deprecated-tools.json"
 MAX_MANIFEST_BYTES = 2_000_000
 MAX_MANIFEST_DEPTH = 32
-INLINE_CODE_IDENTIFIER_RE = re.compile(
-    r"`([a-z][a-z0-9_]+)(?:\([^`]*)?`"
-)
-TOOL_PREFIXES = (
-    "accounts_",
-    "ads_",
-    "adsets_",
-    "assets_",
-    "approval_",
-    "campaigns_",
-    "connections_",
-    "copy_ad_",
-    "creatives_",
-    "entities_",
-    "fb_users_",
-    "google_ads_",
-    "insights_",
-    "interests_",
-    "mmp_insights_",
-    "mmp_",
-    "notifications_",
-    "operations_",
-    "optimization_",
-    "overview_",
-    "products_",
-    "setup_",
-    "support_",
-    "tasks_",
-    "templates_",
-)
-NON_TOOL_IDENTIFIERS = {
-    "approval_ref",
-    "ads_eligible",
-    "ads_per_adset",
-    "insights_export",
-    "insights_query_contract",
-    "optimization_goal",
-    "support_ref",
-    "support_ref_complete",
-    "support_refs",
-    "support_reporting",
-}
 
 
 class ManifestValidationError(ValueError):

@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "adsagent",
+  "name": "app-6a6319975aa88191b9d07c955b85c35a",
   "version": "1.1.0",
-  "description": "Inspect Meta ad performance, prepare explicitly reviewed campaign changes, and verify action receipts in your connected AdsAgent workspace.",
+  "description": "AdsAgent helps advertising operators inspect Meta performance, manage reusable launch templates, prepare campaign changes, and execute explicitly confirmed Meta advertising actions through ChatGPT. OAuth connects to the operator's own AdsAgent workspace; advertising delivery changes require explicit confirmation, and workspace templates and settings can be edited directly at the user's request. AdsAgent never asks for health, payment-card, government-ID, or biometric data.",
   "author": {
-    "name": "AdsAgent",
+    "name": "Adsagents LLC",
     "email": "support@adsagent.md",
-    "url": "https://adsagent.md"
+    "url": "https://adsagent.md/"
   },
-  "homepage": "https://adsagent.md",
+  "homepage": "https://adsagent.md/",
   "repository": "https://github.com/adsagents/adsagent-ai-skills",
   "license": "MIT",
   "keywords": [
@@ -22,23 +22,19 @@
     "com.openai": {
       "interface": {
         "displayName": "AdsAgent",
-        "shortDescription": "Manage paid ads safely",
+        "shortDescription": "Manage Meta ads safely",
         "longDescription": "AdsAgent helps advertising operators inspect Meta performance, manage reusable launch templates, prepare campaign changes, and execute explicitly confirmed Meta advertising actions through ChatGPT. OAuth connects to the operator's own AdsAgent workspace; advertising delivery changes require explicit confirmation, and workspace templates and settings can be edited directly at the user's request. AdsAgent never asks for health, payment-card, government-ID, or biometric data.",
-        "developerName": "AdsAgent",
+        "developerName": "Adsagents LLC",
         "category": "Business & Operations",
-        "capabilities": [
-          "Read Meta ad performance",
-          "Prepare Meta ad changes for approval",
-          "Verify Meta operation receipts"
-        ],
-        "websiteURL": "https://adsagent.md",
+        "capabilities": [],
+        "websiteURL": "https://adsagent.md/",
         "supportURL": "https://adsagent.md/support",
         "privacyPolicyURL": "https://adsagent.md/privacy",
         "termsOfServiceURL": "https://adsagent.md/terms",
         "defaultPrompt": [
-          "Compare my Meta ad spend and cost per result for the last 7 days vs the prior 7 days.",
-          "Preview a daily budget adjustment for one Meta ad set before making any change.",
-          "Check the status and receipt of my latest Meta AdsAgent approval or change."
+          "Show Meta account-level performance for my selected product over the last 7 completed days.",
+          "Diagnose why my selected Meta product is not delivering and recommend safe next steps.",
+          "Prepare a paused Meta campaign from my template and creatives, then wait for my approval before creating it."
         ],
         "brandColor": "#2563EB"
       },

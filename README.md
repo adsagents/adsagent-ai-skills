@@ -148,6 +148,9 @@ The package has one OAuth connection, so the script removes the shared
 `connection-routing.md` guide and its link. The installed Claude, Cursor, and
 Codex skills keep that guide.
 
+Add `--plugin-name NAME` to replace the plugin name in the ZIP. Without it, the
+package keeps the name from its source manifest.
+
 The script writes a ZIP only when its offline checks pass. Add
 `--tool-manifest FILE` to compare every tool with a generated tool reference.
 

@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -24,14 +25,16 @@ from typing import Any
 
 try:
     from openai_package_checks import (
-        MAX_INPUT_BYTES, PLUGIN_MANIFESTS, ROOT, Entries, PackageError, archive_prefix,
-        interface_block, load_profile_tools, parse_object, read_object, validate_entries,
+        MAX_INPUT_BYTES, PLUGIN_MANIFESTS, ROOT, ROUTING_REFERENCE, Entries, PackageError,
+        archive_prefix, interface_block, load_profile_tools, parse_object, read_object,
+        validate_entries,
     )
     from validate_public_tool_manifests import ManifestValidationError
 except ModuleNotFoundError:  # Imported as scripts.build_openai_plugin_zip.
     from scripts.openai_package_checks import (
-        MAX_INPUT_BYTES, PLUGIN_MANIFESTS, ROOT, Entries, PackageError, archive_prefix,
-        interface_block, load_profile_tools, parse_object, read_object, validate_entries,
+        MAX_INPUT_BYTES, PLUGIN_MANIFESTS, ROOT, ROUTING_REFERENCE, Entries, PackageError,
+        archive_prefix, interface_block, load_profile_tools, parse_object, read_object,
+        validate_entries,
     )
     from scripts.validate_public_tool_manifests import ManifestValidationError
 
@@ -40,6 +43,11 @@ CHANNELS = ("meta",)
 MCP_MANIFESTS = ("mcp.json", ".mcp.json")
 ICON_ENTRY = "assets/icon." + "png"
 ICON_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# The line every shared SKILL.md uses to link its two shared references.
+SHARED_RULES_RE = re.compile(
+    rb"Follow \[routing\]\((?:references/)?" + re.escape(ROUTING_REFERENCE.encode())
+    + rb"\) and (\[data rules\]\([^)\s]+\)\.)"
+)
 
 
 def _json_bytes(payload: Any) -> bytes:
@@ -83,6 +91,22 @@ def render_skills(profile: dict[str, Any], server: tuple[str, str], root: Path) 
     return entries
 
 
+def trim_connection_routing(entries: Entries, prefix: str = "") -> Entries:
+    """Drop account-selection guidance, which does not apply to one OAuth connection.
+
+    Only the shared reference and the shared line that links it are removed. The
+    package check rejects any other multi-connection text instead of guessing.
+    """
+    trimmed: Entries = {}
+    for name, data in entries.items():
+        if name.startswith(f"{prefix}skills/") and name.endswith(".md"):
+            if name.endswith(f"/{ROUTING_REFERENCE}"):
+                continue
+            data = SHARED_RULES_RE.sub(rb"Follow \1", data)
+        trimmed[name] = data
+    return trimmed
+
+
 def attach_icon(entries: Entries, prefix: str, icon: Path) -> None:
     data = icon.read_bytes() if icon.is_file() else b""
     if not data.startswith(ICON_SIGNATURE):
@@ -113,7 +137,7 @@ def build_standalone(channel: str, root: Path = ROOT) -> Entries:
     entries.update(
         render_skills(read_object(source / "profile.json"), _server(mcp, "mcp.json"), root)
     )
-    return entries
+    return trim_connection_routing(entries)
 
 
 def read_archive(raw: bytes) -> Entries:
@@ -168,7 +192,7 @@ def merge_release(entries: Entries, channel: str, root: Path = ROOT) -> Entries:
         merged[prefix + name] = _json_bytes(manifest)
     for name, data in render_skills(profile, server, root).items():
         merged[prefix + name] = data
-    return merged
+    return trim_connection_routing(merged, prefix)
 
 
 def pack(entries: Entries) -> bytes:

@@ -14,12 +14,19 @@ public.
 - `uv run --no-project --managed-python --python 3.12 --with pytest==9.0.2 python -m pytest -q`
 - `uv run --no-project --managed-python --python 3.12 python scripts/validate_tri_channel_pack.py`
 - `uv run --no-project --managed-python --python 3.12 python scripts/validate_public_tool_manifests.py`
+- `uv run --no-project --managed-python --python 3.12 python scripts/sync_shared_references.py --check`
 
 Skills live only in `skills/`. `.claude-plugin/marketplace.json` sets the
 `adsagent` source to `./`. Directory review scans this whole repository.
 Claude, Cursor, Codex, and Glama all read that root. Do not add a second
 skill tree, and do not read the process environment in this repository.
 Pass paths as arguments.
+
+`skills/connection-routing.md` and `skills/data-boundary.md` are the only
+editable copies of the shared references. After changing one, run
+`python3 scripts/sync_shared_references.py` to update the copy in each skill
+folder. The copies must stay real files, because clients can load one skill
+folder on its own. The pack validator fails when a copy differs.
 
 ## Changes
 

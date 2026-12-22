@@ -14,6 +14,7 @@ from skill_contract import (
     markdown_references,
     read_skill_bundle,
 )
+from sync_shared_references import stale_copies
 from validate_public_tool_manifests import (
     ManifestValidationError,
     validate_offline,
@@ -912,20 +913,17 @@ def main() -> None:
     if missing_listed:
         fail(f"plugin.json missing skills: {', '.join(missing_listed)}")
 
+    stale = [copy.relative_to(ROOT).as_posix() for _, copy in stale_copies(ROOT)]
+    if stale:
+        fail(
+            f"shared references are out of date: {', '.join(stale)}; "
+            "run scripts/sync_shared_references.py"
+        )
+
     for skill in sorted(REQUIRED_SKILLS):
         path = ROOT / "skills" / skill / "SKILL.md"
         if not path.exists():
             fail(f"missing {path.relative_to(ROOT)}")
-        boundary = path.parent / "data-boundary.md"
-        if not boundary.is_file() or boundary.read_bytes() != (
-            ROOT / "skills" / "data-boundary.md"
-        ).read_bytes():
-            fail(f"{skill} must include the current skill-local data boundary")
-        routing = path.parent / "connection-routing.md"
-        if not routing.is_file() or routing.read_bytes() != (
-            ROOT / "skills" / "connection-routing.md"
-        ).read_bytes():
-            fail(f"{skill} must include the current skill-local connection routing")
         frontmatter = parse_skill_frontmatter(path)
         if frontmatter["name"] != skill:
             fail(f"{path.relative_to(ROOT)} name is {frontmatter['name']}, expected {skill}")

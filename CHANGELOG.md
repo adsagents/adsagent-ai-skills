@@ -2,10 +2,8 @@
 
 ## Unreleased
 
-## 0.7.89 - 2026-12-22
-
-Version 0.7.89 aligns tool references with the published services and adds an
-OpenAI plugin package built from the shared skills.
+Align tool references with the published services and add an OpenAI plugin
+package built from the shared skills.
 
 - Check `diagnosis_*`, `render_*`, and `launch_*` references, and register the
   ten tools that the earlier check skipped.

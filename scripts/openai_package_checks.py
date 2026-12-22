@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import json
+import posixpath
+import re
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 try:
-    from skill_contract import MARKDOWN_LINK_RE
     from tool_identifiers import tool_like_names
     from validate_public_tool_manifests import load_deprecated_tools
 except ModuleNotFoundError:  # Imported as scripts.openai_package_checks.
-    from scripts.skill_contract import MARKDOWN_LINK_RE
     from scripts.tool_identifiers import tool_like_names
     from scripts.validate_public_tool_manifests import load_deprecated_tools
 
@@ -21,6 +21,7 @@ MAX_SKILLS_BYTES = 25 * 1024  # The packaged skills must stay below this size.
 MAX_INPUT_BYTES = 20_000_000
 PLUGIN_MANIFESTS = ("plugin.json", ".codex-plugin/plugin.json")
 TEXT_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".txt"}
+LINK_RE = re.compile(r"\]\(<?([^)\s>]+)")
 
 Entries = dict[str, bytes]
 
@@ -130,6 +131,24 @@ def _check_tools(
     return problems
 
 
+def _check_links(entries: Entries, prefix: str) -> list[str]:
+    """Report skill links that leave the package or name a missing Markdown file."""
+    problems: list[str] = []
+    for name, data in entries.items():
+        if not name.startswith(f"{prefix}skills/") or not name.endswith(".md"):
+            continue
+        for link in LINK_RE.findall(data.decode("utf-8")):
+            target = link.split("#", 1)[0]
+            if not target or "://" in target or target.startswith("mailto:"):
+                continue
+            linked = posixpath.normpath(posixpath.join(posixpath.dirname(name), target))
+            if linked.startswith(("/", "..")) or not linked.startswith(prefix):
+                problems.append(f"link leaves the package in {name}: {link}")
+            elif target.endswith(".md") and linked not in entries:
+                problems.append(f"broken link in {name}: {link}")
+    return problems
+
+
 def _check_files(entries: Entries, prefix: str, profile: dict[str, Any]) -> list[str]:
     problems = [
         f"missing skill: {skill['name']}" for skill in profile["skills"]
@@ -140,13 +159,7 @@ def _check_files(entries: Entries, prefix: str, profile: dict[str, Any]) -> list
     )
     if size >= MAX_SKILLS_BYTES:
         problems.append(f"skills use {size} bytes; must be below {MAX_SKILLS_BYTES}")
-    for name, data in entries.items():
-        if not name.startswith(f"{prefix}skills/") or not name.endswith(".md"):
-            continue
-        for target in MARKDOWN_LINK_RE.findall(data.decode("utf-8")):
-            linked = str(PurePosixPath(name).parent / target.split("#", 1)[0])
-            if "://" not in target and linked not in entries:
-                problems.append(f"broken link in {name}: {target}")
+    problems += _check_links(entries, prefix)
     for name in PLUGIN_MANIFESTS:
         if prefix + name not in entries:
             continue

@@ -220,6 +220,36 @@ def test_merge_rejects_a_bad_release(
     assert not out.exists()
 
 
+@pytest.mark.parametrize("prefix", ["", "adsagent/"])
+def test_merge_accepts_a_retained_skill_that_links_to_its_parent(
+    tmp_path: Path, prefix: str
+) -> None:
+    retained = {
+        f"{prefix}skills/retained/SKILL.md": b"[guide](references/guide.md)",
+        f"{prefix}skills/retained/references/guide.md": b"[back](../SKILL.md#top)",
+    }
+    source = _write_zip(tmp_path / "release.zip", {**_release(prefix), **retained})
+    out = tmp_path / "merged.zip"
+
+    assert builder.main(["--merge-release-zip", str(source), "--out", str(out)]) == 0
+    entries = _read_zip(out)
+    assert {name: entries[name] for name in retained} == retained
+
+
+@pytest.mark.parametrize("prefix", ["", "adsagent/"])
+@pytest.mark.parametrize(
+    "target", ["../../../etc/passwd", "../../../../etc/passwd", "/etc/passwd"]
+)
+def test_links_cannot_leave_the_package(prefix: str, target: str) -> None:
+    entries = {
+        prefix + name: data for name, data in builder.build_standalone("meta").items()
+    }
+    entries[f"{prefix}skills/retained/SKILL.md"] = f"[x]({target})".encode()
+
+    with pytest.raises(checks.PackageError, match="link leaves the package"):
+        checks.validate_entries(entries, "meta")
+
+
 def test_merge_never_overwrites_its_input(tmp_path: Path) -> None:
     source = _write_zip(tmp_path / "release.zip", _release())
     before = source.read_bytes()

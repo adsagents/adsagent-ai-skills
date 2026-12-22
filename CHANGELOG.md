@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.90 - 2026-12-22
 
 - Align the OpenAI Meta plugin metadata with its published listing, and add
   `--plugin-name` to `scripts/build_openai_plugin_zip.py`.

@@ -22,6 +22,9 @@ MAX_INPUT_BYTES = 20_000_000
 PLUGIN_MANIFESTS = ("plugin.json", ".codex-plugin/plugin.json")
 TEXT_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".txt"}
 LINK_RE = re.compile(r"\]\(<?([^)\s>]+)")
+ROUTING_REFERENCE = "connection-routing.md"
+# The package has one OAuth connection, so its skills must not teach selecting one.
+MULTI_CONNECTION_TERMS = (ROUTING_REFERENCE, "connection_routing_guard", "link_id")
 
 Entries = dict[str, bytes]
 
@@ -149,6 +152,16 @@ def _check_links(entries: Entries, prefix: str) -> list[str]:
     return problems
 
 
+def _check_single_connection(entries: Entries, prefix: str) -> list[str]:
+    return [
+        f"multi-connection guidance in {name}: {term}"
+        for name, data in sorted(entries.items())
+        if name.startswith(f"{prefix}skills/") and name.endswith(".md")
+        for term in MULTI_CONNECTION_TERMS
+        if name.endswith(f"/{term}") or term in data.decode("utf-8")
+    ]
+
+
 def _check_files(entries: Entries, prefix: str, profile: dict[str, Any]) -> list[str]:
     problems = [
         f"missing skill: {skill['name']}" for skill in profile["skills"]
@@ -160,6 +173,7 @@ def _check_files(entries: Entries, prefix: str, profile: dict[str, Any]) -> list
     if size >= MAX_SKILLS_BYTES:
         problems.append(f"skills use {size} bytes; must be below {MAX_SKILLS_BYTES}")
     problems += _check_links(entries, prefix)
+    problems += _check_single_connection(entries, prefix)
     for name in PLUGIN_MANIFESTS:
         if prefix + name not in entries:
             continue

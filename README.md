@@ -144,6 +144,10 @@ python3 scripts/build_openai_plugin_zip.py --channel meta --out plugin.zip --ico
 python3 scripts/build_openai_plugin_zip.py --merge-release-zip release.zip --out merged.zip
 ```
 
+The package has one OAuth connection, so the script removes the shared
+`connection-routing.md` guide and its link. The installed Claude, Cursor, and
+Codex skills keep that guide.
+
 The script writes a ZIP only when its offline checks pass. Add
 `--tool-manifest FILE` to compare every tool with a generated tool reference.
 

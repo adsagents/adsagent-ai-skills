@@ -353,3 +353,77 @@ def test_packaged_guides_keep_the_meta_guardrails() -> None:
         "single-use `confirm_token`",
     ):
         assert term in text, term
+
+
+def _native_skill(prefix: str, folder: str = "") -> dict[str, bytes]:
+    """A retained copy of a native skill that ships both shared references."""
+    base = f"{prefix}skills/retained/"
+    line = f"Follow [routing]({folder}connection-routing.md) and [data rules]({folder}data-boundary.md)."
+    return {
+        f"{base}SKILL.md": f"# Retained\n\n{line}\n\n1. Read.\n".encode(),
+        f"{base}{folder}connection-routing.md":
+            (ROOT / "skills/connection-routing.md").read_bytes(),
+        f"{base}{folder}data-boundary.md": (ROOT / "skills/data-boundary.md").read_bytes(),
+    }
+
+
+@pytest.mark.parametrize("prefix", ["", "adsagent/"])
+@pytest.mark.parametrize("folder", ["", "references/"])
+def test_merge_trims_multi_connection_guidance(
+    tmp_path: Path, prefix: str, folder: str
+) -> None:
+    retained = _native_skill(prefix, folder)
+    source = _write_zip(tmp_path / "release.zip", {**_release(prefix), **retained})
+    out = tmp_path / "merged.zip"
+
+    assert builder.main(["--merge-release-zip", str(source), "--out", str(out)]) == 0
+
+    entries = _read_zip(out)
+    base = f"{prefix}skills/retained/"
+    boundary = f"{base}{folder}data-boundary.md"
+    assert f"{base}{folder}connection-routing.md" not in entries
+    assert entries[boundary] == retained[boundary]
+    assert entries[f"{base}SKILL.md"].decode() == (
+        f"# Retained\n\nFollow [data rules]({folder}data-boundary.md).\n\n1. Read.\n"
+    )
+
+
+def test_every_native_skill_line_is_trimmed_for_one_connection() -> None:
+    """Fails when a skill rewords the shared line that the builder removes."""
+    for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        native = path.read_bytes()
+        assert b"](connection-routing.md)" in native, path
+        packaged = builder.trim_connection_routing({"skills/x/SKILL.md": native})
+        text = packaged["skills/x/SKILL.md"]
+        assert b"connection-routing" not in text, path
+        assert b"Follow [data rules](data-boundary.md)." in text, path
+
+
+def test_profile_may_list_the_routing_reference_without_packaging_it() -> None:
+    profile = json.loads(json.dumps(PROFILE))
+    profile["skills"][0]["references"].append("skills/meta-insights/connection-routing.md")
+    rendered = builder.render_skills(profile, ("adsagent", "https://adsagent.md/mcp/v2"), ROOT)
+    assert "skills/meta-insights/references/connection-routing.md" in rendered
+    trimmed = builder.trim_connection_routing(rendered)
+    assert not [name for name in trimmed if name.endswith("connection-routing.md")]
+
+
+@pytest.mark.parametrize("prefix", ["", "adsagent/"])
+@pytest.mark.parametrize(
+    "extra",
+    ["Send the bound `link_id`.", "Read connection-routing.md first.",
+     "Use scripts/connection_routing_guard.py."],
+)
+def test_other_multi_connection_text_is_rejected(prefix: str, extra: str) -> None:
+    entries = {prefix + name: data for name, data in _packaged_with(extra).items()}
+    with pytest.raises(checks.PackageError, match="multi-connection guidance"):
+        checks.validate_entries(entries, "meta")
+
+
+def test_standalone_package_has_no_multi_connection_guidance() -> None:
+    entries = builder.build_standalone("meta")
+    checks.validate_entries(entries, "meta")
+    for name, data in entries.items():
+        if name.startswith("skills/"):
+            for term in checks.MULTI_CONNECTION_TERMS:
+                assert term not in name and term.encode() not in data, name

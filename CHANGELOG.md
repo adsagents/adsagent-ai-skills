@@ -22,6 +22,15 @@ package built from the shared skills.
   cross-channel references, deprecated or unavailable tools, broken links, and
   skills of 25 KB or more.
 
+Keep one editable source for each shared skill reference.
+
+- `scripts/sync_shared_references.py` copies `connection-routing.md` and
+  `data-boundary.md` from `skills/` into every skill folder. Its `--check` mode
+  and the pack validator fail when a copy is missing, changed, or a symlink.
+- The OpenAI package builder removes the connection-selection guide and its link,
+  because that package has one OAuth connection. It rejects other
+  multi-connection text. The Claude, Cursor, and Codex skills are unchanged.
+
 Resolve historical Codex review findings still present in the current pack:
 route a diagnosis request to setup, recovery, or notifications only when that
 is the requested action, and keep scheduled diagnoses on the refusing skill;

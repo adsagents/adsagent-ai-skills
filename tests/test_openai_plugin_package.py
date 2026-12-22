@@ -110,6 +110,92 @@ def test_standalone_package_uses_the_shared_skill_text(tmp_path: Path) -> None:
     assert 'url: "https://adsagent.md/mcp/v2"' in dependency
 
 
+def test_packaged_metadata_matches_the_published_listing(tmp_path: Path) -> None:
+    out = tmp_path / "plugin.zip"
+
+    assert builder.main(["--out", str(out)]) == 0
+
+    packaged = _read_zip(out)["plugin.json"]
+    assert packaged == (ROOT / "packaging/openai/meta/plugin.json").read_bytes()
+    manifest = json.loads(packaged)
+    interface = manifest["extensions"]["com.openai"]["interface"]
+    description = (
+        "AdsAgent helps advertising operators inspect Meta performance, manage reusable "
+        "launch templates, prepare campaign changes, and execute explicitly confirmed Meta "
+        "advertising actions through ChatGPT. OAuth connects to the operator's own AdsAgent "
+        "workspace; advertising delivery changes require explicit confirmation, and "
+        "workspace templates and settings can be edited directly at the user's request. "
+        "AdsAgent never asks for health, payment-card, government-ID, or biometric data."
+    )
+    assert manifest["name"] == "app-6a6319975aa88191b9d07c955b85c35a"
+    assert manifest["description"] == description
+    assert manifest["homepage"] == "https://adsagent.md/"
+    assert manifest["author"] == {
+        "name": "Adsagents LLC",
+        "email": "support@adsagent.md",
+        "url": "https://adsagent.md/",
+    }
+    assert interface["developerName"] == "Adsagents LLC"
+    assert interface["websiteURL"] == "https://adsagent.md/"
+    assert interface["shortDescription"] == "Manage Meta ads safely"
+    assert interface["longDescription"] == description
+    assert interface["capabilities"] == []
+    assert interface["defaultPrompt"] == [
+        "Show Meta account-level performance for my selected product over the last 7 "
+        "completed days.",
+        "Diagnose why my selected Meta product is not delivering and recommend safe next "
+        "steps.",
+        "Prepare a paused Meta campaign from my template and creatives, then wait for my "
+        "approval before creating it.",
+    ]
+
+
+@pytest.mark.parametrize("name", ["a", "adsagent-test-2", "adsagent.meta", "a" * 64])
+def test_plugin_name_override_changes_only_the_name(tmp_path: Path, name: str) -> None:
+    default, renamed = tmp_path / "default.zip", tmp_path / "renamed.zip"
+
+    assert builder.main(["--out", str(default)]) == 0
+    assert builder.main(["--out", str(renamed), "--plugin-name", name]) == 0
+
+    before, after = _read_zip(default), _read_zip(renamed)
+    expected = json.loads(before.pop("plugin.json"))
+    expected["name"] = name
+    assert json.loads(after.pop("plugin.json")) == expected
+    assert after == before
+
+
+@pytest.mark.parametrize("prefix", ["", "adsagent/"])
+@pytest.mark.parametrize(
+    ("args", "expected"), [([], "adsagent"), (["--plugin-name", "app-123"], "app-123")]
+)
+def test_merge_renames_every_manifest_only_when_asked(
+    tmp_path: Path, prefix: str, args: list[str], expected: str
+) -> None:
+    source = _write_zip(tmp_path / "release.zip", _release(prefix))
+    out = tmp_path / "merged.zip"
+
+    assert builder.main(["--merge-release-zip", str(source), "--out", str(out), *args]) == 0
+
+    entries = _read_zip(out)
+    for name in checks.PLUGIN_MANIFESTS:
+        assert json.loads(entries[prefix + name])["name"] == expected
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["", " ", "Ads", "ads agent", "ads_agent", "../ads", "-ads", "ads-", "a--b", "a..b",
+     ".ads", "ads.", "ads\n", "a" * 65],
+)
+def test_invalid_plugin_name_is_rejected(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    out = tmp_path / "plugin.zip"
+
+    assert builder.main(["--out", str(out), f"--plugin-name={name}"]) == 1
+    assert "--plugin-name must use" in capsys.readouterr().err
+    assert not out.exists()
+
+
 def test_package_without_icon_declares_no_icon(tmp_path: Path) -> None:
     out = tmp_path / "plugin.zip"
 

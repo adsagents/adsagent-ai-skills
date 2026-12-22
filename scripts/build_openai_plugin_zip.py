@@ -43,6 +43,9 @@ CHANNELS = ("meta",)
 MCP_MANIFESTS = ("mcp.json", ".mcp.json")
 ICON_ENTRY = "assets/icon." + "png"
 ICON_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# The name rule of the plugin.schema.json that the packaged manifest declares.
+PLUGIN_NAME_RE = re.compile(r"(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?")
+MAX_PLUGIN_NAME_LENGTH = 64
 # The line every shared SKILL.md uses to link its two shared references.
 SHARED_RULES_RE = re.compile(
     rb"Follow \[routing\]\((?:references/)?" + re.escape(ROUTING_REFERENCE.encode())
@@ -124,6 +127,20 @@ def attach_icon(entries: Entries, prefix: str, icon: Path) -> None:
     if not attached:
         raise PackageError("no plugin manifest has an interface block for --icon")
     entries[prefix + ICON_ENTRY] = data
+
+
+def override_plugin_name(entries: Entries, prefix: str, plugin_name: str) -> None:
+    """Set one name in every plugin manifest of the package."""
+    if len(plugin_name) > MAX_PLUGIN_NAME_LENGTH or not PLUGIN_NAME_RE.fullmatch(plugin_name):
+        raise PackageError(
+            "--plugin-name must use lowercase letters, digits, and single hyphens or dots "
+            f"(1 to {MAX_PLUGIN_NAME_LENGTH} characters)"
+        )
+    for name in PLUGIN_MANIFESTS:
+        if prefix + name in entries:
+            manifest = parse_object(entries[prefix + name], name)
+            manifest["name"] = plugin_name
+            entries[prefix + name] = _json_bytes(manifest)
 
 
 def build_standalone(channel: str, root: Path = ROOT) -> Entries:
@@ -217,6 +234,8 @@ def build(args: argparse.Namespace) -> bytes:
         if args.out.resolve() == release.resolve():
             raise PackageError("--out must differ from --merge-release-zip")
         entries = merge_release(read_archive(release.read_bytes()), args.channel)
+    if args.plugin_name is not None:
+        override_plugin_name(entries, archive_prefix(entries), args.plugin_name)
     if args.icon is not None:
         attach_icon(entries, archive_prefix(entries), args.icon)
     live_tools = None
@@ -234,6 +253,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True, metavar="ZIP")
     parser.add_argument("--merge-release-zip", type=Path, metavar="ZIP",
                         help="refresh the skills inside this downloaded release ZIP")
+    parser.add_argument("--plugin-name", metavar="NAME",
+                        help="replace the plugin name in the packaged manifests")
     parser.add_argument("--icon", type=Path, metavar="FILE", help="PNG icon to include")
     parser.add_argument("--tool-manifest", type=Path, metavar="JSON",
                         help="also check every tool against this generated tool reference")

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Align the OpenAI Meta plugin metadata with its published listing, and add
+  `--plugin-name` to `scripts/build_openai_plugin_zip.py`.
+
 ## 0.7.89 - 2026-12-22
 
 Align tool references with the published services and add an OpenAI plugin

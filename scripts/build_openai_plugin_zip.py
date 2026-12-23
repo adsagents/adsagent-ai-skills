@@ -2,7 +2,7 @@
 """Build and check an OpenAI plugin ZIP from this repository's shared skills.
 
 Standalone package:
-    build_openai_plugin_zip.py --channel meta --out plugin.zip [--icon FILE]
+    build_openai_plugin_zip.py --channel {meta,google,tiktok} --out plugin.zip [--icon FILE]
 
 Update the skills inside a release ZIP downloaded from the developer portal:
     build_openai_plugin_zip.py --channel meta --merge-release-zip in.zip --out out.zip
@@ -23,24 +23,22 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-try:
+if not __package__:
     from openai_package_checks import (
         MAX_INPUT_BYTES, PLUGIN_MANIFESTS, ROOT, ROUTING_REFERENCE, Entries, PackageError,
-        archive_prefix, interface_block, load_profile_tools, parse_object, read_object,
-        validate_entries,
+        archive_prefix, interface_block, load_profile_tools, package_server, parse_object,
+        read_object, validate_entries,
     )
-    from validate_public_tool_manifests import ManifestValidationError
-except ModuleNotFoundError:  # Imported as scripts.build_openai_plugin_zip.
-    from scripts.openai_package_checks import (
+    from validate_public_tool_manifests import CHANNELS, ManifestValidationError
+else:
+    from .openai_package_checks import (
         MAX_INPUT_BYTES, PLUGIN_MANIFESTS, ROOT, ROUTING_REFERENCE, Entries, PackageError,
-        archive_prefix, interface_block, load_profile_tools, parse_object, read_object,
-        validate_entries,
+        archive_prefix, interface_block, load_profile_tools, package_server, parse_object,
+        read_object, validate_entries,
     )
-    from scripts.validate_public_tool_manifests import ManifestValidationError
+    from .validate_public_tool_manifests import CHANNELS, ManifestValidationError
 
 
-CHANNELS = ("meta",)
-MCP_MANIFESTS = ("mcp.json", ".mcp.json")
 ICON_ENTRY = "assets/icon." + "png"
 ICON_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 # The name rule of the plugin.schema.json that the packaged manifest declares.
@@ -57,18 +55,6 @@ def _json_bytes(payload: Any) -> bytes:
     return (json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def _server(raw: bytes, label: str) -> tuple[str, str]:
-    """Return the key and URL of the single MCP server a package declares."""
-    servers = parse_object(raw, label).get("mcpServers")
-    if not isinstance(servers, dict) or len(servers) != 1:
-        raise PackageError(f"{label} must declare exactly one MCP server")
-    key, server = next(iter(servers.items()))
-    url = server.get("url") if isinstance(server, dict) else None
-    if not isinstance(url, str) or not url.startswith("https://"):
-        raise PackageError(f"{label} server must use an https URL")
-    return key, url
-
-
 def render_skills(profile: dict[str, Any], server: tuple[str, str], root: Path) -> Entries:
     """Render packaged skills from the shared Markdown under skills/."""
     key, url = server
@@ -83,8 +69,16 @@ def render_skills(profile: dict[str, Any], server: tuple[str, str], root: Path) 
         header = f"---\nname: {skill['name']}\ndescription: {skill['description']}\n---\n\n"
         entries[f"{base}/SKILL.md"] = (header + body).encode("utf-8")
         # JSON strings are valid YAML double-quoted scalars.
+        interface = ""
+        if "display_name" in skill:
+            interface = (
+                "interface:\n"
+                f"  display_name: {json.dumps(skill['display_name'])}\n"
+                f"  short_description: {json.dumps(skill['dependency_description'])}\n"
+                "policy:\n  allow_implicit_invocation: true\n"
+            )
         entries[f"{base}/agents/openai.yaml"] = (
-            "dependencies:\n  tools:\n"
+            interface + "dependencies:\n  tools:\n"
             '    - type: "mcp"\n'
             f"      value: {json.dumps(key)}\n"
             f"      description: {json.dumps(skill['dependency_description'])}\n"
@@ -151,9 +145,8 @@ def build_standalone(channel: str, root: Path = ROOT) -> Entries:
         "mcp.json": mcp,
         "LICENSE": (root / "LICENSE").read_bytes(),
     }
-    entries.update(
-        render_skills(read_object(source / "profile.json"), _server(mcp, "mcp.json"), root)
-    )
+    server = package_server(entries, "", channel, root)
+    entries.update(render_skills(read_object(source / "profile.json"), server, root))
     return trim_connection_routing(entries)
 
 
@@ -188,15 +181,13 @@ def merge_release(entries: Entries, channel: str, root: Path = ROOT) -> Entries:
     present = [name for name in PLUGIN_MANIFESTS if prefix + name in entries]
     if not present:
         raise PackageError("release ZIP has no plugin manifest")
-    server_name = next((name for name in MCP_MANIFESTS if prefix + name in entries), None)
-    if server_name is None:
-        raise PackageError("release ZIP has no MCP manifest")
-    server = _server(entries[prefix + server_name], server_name)
-
     replaced = tuple(f"{prefix}skills/{skill['name']}/" for skill in profile["skills"])
     merged = {
         name: data for name, data in entries.items() if not name.startswith(replaced)
     }
+    server = package_server(merged, prefix, channel, root, add_missing_resource=True)
+    if "plugin.json" in present and prefix + "mcp.json" not in merged:
+        merged[prefix + "mcp.json"] = merged[prefix + ".mcp.json"]
     notes = template["extensions"]["com.openai"]["publication"]["release_notes"]
     for name in present:
         manifest = parse_object(merged[prefix + name], name)
@@ -241,7 +232,7 @@ def build(args: argparse.Namespace) -> bytes:
     live_tools = None
     if args.tool_manifest is not None:
         profile = read_object(ROOT / "packaging" / "openai" / args.channel / "profile.json")
-        live_tools = load_profile_tools(args.tool_manifest, profile["tool_profile"])
+        live_tools = load_profile_tools(args.tool_manifest, profile["tool_profile"], args.channel)
     raw = pack(entries)
     validate_entries(read_archive(raw), args.channel, live_tools=live_tools)
     return raw

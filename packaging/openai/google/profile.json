@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "channel": "google",
+  "tool_profile": "default",
+  "skills": [
+    {
+      "name": "google-insights",
+      "description": "Check Google Ads accounts, stored billing status, templates, or performance. Compare dates and chart cost and conversions without changing delivery.",
+      "display_name": "Google Ads Insights",
+      "dependency_description": "Inspect Google Ads performance, health, and live configs read-only.",
+      "body": "skills/google-ads-insights/performance-workflow.md",
+      "references": [
+        "skills/google-ads-insights/insights-visual-guide.md"
+      ]
+    },
+    {
+      "name": "google-change-draft",
+      "description": "Prepare a Google Ads campaign, budget, bid, status, or ad change. Show the customer, shared impact, amounts, currency, and expiry. Wait for explicit approval.",
+      "display_name": "Google Ads Change Draft",
+      "dependency_description": "Prepare Google Ads changes and present a clear approval card before execution.",
+      "body": "skills/google-ads-manage/change-draft-workflow.md",
+      "references": [
+        "skills/google-ads-manage/approval-card-guide.md"
+      ]
+    },
+    {
+      "name": "google-approval-status",
+      "description": "Review or decide on an existing Google Ads proposal, or check a previous change or task. A status question never authorizes submission.",
+      "display_name": "Google Ads Approvals & Status",
+      "dependency_description": "Confirm or decline Google Ads drafts and verify mutation receipts read-only.",
+      "body": "skills/google-ads-manage/approval-status-workflow.md",
+      "references": []
+    }
+  ],
+  "tools": [
+    "approval_plan_confirm",
+    "approval_plan_deny",
+    "approval_plan_get",
+    "approval_plan_prepare",
+    "google_ads_accounts_list",
+    "google_ads_ad_status_update_prepare",
+    "google_ads_ad_text_update_prepare",
+    "google_ads_asset_requirements_get",
+    "google_ads_bidding_update_prepare",
+    "google_ads_billing_get_setup",
+    "google_ads_budget_update_prepare",
+    "google_ads_creation_capabilities_get",
+    "google_ads_deep_analysis_export",
+    "google_ads_deep_analysis_query",
+    "google_ads_insights_overview_batch",
+    "google_ads_insights_overview_query",
+    "google_ads_insights_query_daily",
+    "google_ads_mutation_receipt_get",
+    "google_ads_mutation_reconcile",
+    "google_ads_pmax_create_prepare",
+    "google_ads_portfolio_target_update_prepare",
+    "google_ads_quick_create_prepare",
+    "google_ads_recommendations_list",
+    "google_ads_shared_budget_update_prepare",
+    "google_ads_status_enable_prepare",
+    "google_ads_status_pause_prepare",
+    "google_ads_task_get",
+    "google_ads_tasks_list",
+    "google_ads_templates_list",
+    "insights_query_consistent",
+    "setup_get_status",
+    "tasks_get_status"
+  ]
+}

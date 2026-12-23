@@ -6,8 +6,9 @@
 - `deprecated-tools.json`: tool names the services have deprecated, with the
   public replacement. Skills and docs must not mention them. Checked offline.
 
-- `../packaging/openai/meta/profile.json`: the Meta tools the OpenAI plugin package
-  may name. `scripts/build_openai_plugin_zip.py` rejects any other tool.
+- Each `profile.json` in `../packaging/openai/` lists the shared workflows and
+  tools for one channel. The ZIP builder checks the packaged guides and review
+  examples against that list.
 
 There are no committed snapshots of the services' tool lists. Comparing those
 lists with this pack happens outside this repository and does not block a

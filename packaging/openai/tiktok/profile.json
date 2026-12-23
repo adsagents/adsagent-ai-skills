@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "channel": "tiktok",
+  "tool_profile": "oauth_default",
+  "skills": [
+    {
+      "name": "tiktok-insights",
+      "description": "Check TikTok Ads products, advertiser accounts, performance, or delivery. Compare dates and creatives, explain missing results, and export a report only with explicit confirmation.",
+      "display_name": "TikTok Ads Insights",
+      "dependency_description": "Inspect TikTok Ads performance, assets, and live configs read-only.",
+      "body": "skills/tiktok-insights/performance-workflow.md",
+      "references": [
+        "skills/tiktok-insights/insights-visual-guide.md"
+      ]
+    },
+    {
+      "name": "tiktok-change-draft",
+      "description": "Prepare a TikTok Ads launch or change for review, revise a draft, or manage a requested saved template. Show costs and delivery status before asking for approval.",
+      "display_name": "TikTok Ads Change Draft",
+      "dependency_description": "Prepare TikTok Ads changes and present a clear approval card before execution.",
+      "body": "skills/tiktok-insights/change-draft-workflow.md",
+      "references": [
+        "skills/tiktok-insights/approval-card-guide.md"
+      ]
+    },
+    {
+      "name": "tiktok-approval-status",
+      "description": "Review or decide on a TikTok Ads proposal, or verify a previous launch, edit, or upload. A status question never authorizes submission.",
+      "display_name": "TikTok Ads Approvals & Status",
+      "dependency_description": "Confirm or decline TikTok Ads drafts and verify task receipts read-only.",
+      "body": "skills/tiktok-insights/approval-status-workflow.md",
+      "references": []
+    }
+  ],
+  "tools": [
+    "approval_plan_confirm",
+    "approval_plan_deny",
+    "approval_plan_get",
+    "approval_plan_prepare",
+    "assets_list_ad_accounts",
+    "campaigns_quick_create",
+    "campaigns_quick_create_batch",
+    "campaigns_quick_create_revise",
+    "creatives_get",
+    "creatives_list",
+    "insights_export_csv",
+    "insights_get_date_range",
+    "insights_query_batch_overview",
+    "insights_query_overview",
+    "notifications_list_rejected",
+    "operations_get",
+    "overview_get_live_configs",
+    "products_list",
+    "setup_begin_channel_connect",
+    "setup_check_channel_connect",
+    "setup_get_status",
+    "tasks_get_create_detail",
+    "tasks_get_status",
+    "tasks_list",
+    "templates_create",
+    "templates_delete",
+    "templates_get",
+    "templates_list",
+    "templates_update"
+  ]
+}

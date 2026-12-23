@@ -130,24 +130,28 @@ Claude connection controls are documented in the official
 [custom connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 and [Claude Code MCP guide](https://code.claude.com/docs/en/mcp).
 
-## Build the OpenAI plugin package
+## Build an OpenAI plugin package
 
-`scripts/build_openai_plugin_zip.py` builds the Meta plugin ZIP for ChatGPT
-from the shared files in `skills/`. Packaging metadata is in
-`packaging/openai/meta/`.
+Build a separate ChatGPT ZIP for Meta, Google Ads, or TikTok Ads. Each ZIP
+uses the workflows in `skills/` and the selected channel's metadata in
+`packaging/openai/`. The default channel is `meta`.
 
 ```bash
-# Standalone package. The icon is optional and is not stored in this repository.
-python3 scripts/build_openai_plugin_zip.py --channel meta --out plugin.zip --icon icon-file
+python3 scripts/build_openai_plugin_zip.py --channel meta --out meta.zip
+python3 scripts/build_openai_plugin_zip.py --channel google --out google.zip
+python3 scripts/build_openai_plugin_zip.py --channel tiktok --out tiktok.zip
 
-# Refresh the skills in a release ZIP downloaded from the developer portal.
-python3 scripts/build_openai_plugin_zip.py --merge-release-zip release.zip --out merged.zip
+# Refresh the skills in a downloaded Google Ads release.
+python3 scripts/build_openai_plugin_zip.py --channel google --merge-release-zip release.zip --out merged.zip
 ```
 
-The package has one OAuth connection, so the script removes the shared
+Each package has one OAuth connection. Its OAuth resource must match the
+selected channel's MCP URL. When updating an older ZIP, the builder adds
+a missing resource and rejects conflicting OAuth settings. It removes the shared
 `connection-routing.md` guide and its link. The installed Claude, Cursor, and
 Codex skills keep that guide.
 
+Use `--icon FILE` to include a PNG. The repository does not store an icon.
 Add `--plugin-name NAME` to replace the plugin name in the ZIP. Without it, the
 package keeps the name from its source manifest.
 

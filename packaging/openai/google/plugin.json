@@ -1,0 +1,99 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "adsagent-google-ads",
+  "version": "1.0.0",
+  "description": "AdsAgent for Google Ads helps advertising operators inspect connected Google Ads accounts, billing setup, performance metrics, and saved workspace templates, and prepare explicitly confirmed Google Ads changes through ChatGPT. OAuth connects to the operator's own AdsAgent workspace; advertising mutations require preparation and explicit confirmation. AdsAgent never asks for passwords, platform tokens, health, payment-card, government-ID, or biometric data.",
+  "author": {
+    "name": "Adsagents LLC",
+    "email": "support@adsagent.md",
+    "url": "https://adsagent.md/"
+  },
+  "homepage": "https://adsagent.md/",
+  "repository": "https://github.com/adsagents/adsagent-ai-skills",
+  "license": "MIT",
+  "keywords": [
+    "google-ads",
+    "advertising",
+    "analytics",
+    "campaign-management",
+    "marketing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AdsAgent for Google Ads",
+        "shortDescription": "Manage Google Ads safely",
+        "longDescription": "AdsAgent for Google Ads helps advertising operators inspect connected Google Ads accounts, billing setup, performance metrics, and saved workspace templates, and prepare explicitly confirmed Google Ads changes through ChatGPT. OAuth connects to the operator's own AdsAgent workspace; advertising mutations require preparation and explicit confirmation. AdsAgent never asks for passwords, platform tokens, health, payment-card, government-ID, or biometric data.",
+        "developerName": "Adsagents LLC",
+        "category": "Business & Operations",
+        "capabilities": [],
+        "websiteURL": "https://adsagent.md/google-ads-agent",
+        "supportURL": "https://adsagent.md/support",
+        "privacyPolicyURL": "https://adsagent.md/privacy",
+        "termsOfServiceURL": "https://adsagent.md/terms",
+        "defaultPrompt": [
+          "List my connected Google Ads accounts using stored ledger data.",
+          "Summarize Google Ads spend for my selected account over a 7-day date range using stored report data.",
+          "List the saved Google Ads templates in my workspace."
+        ],
+        "brandColor": "#2563EB"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List connected Google Ads accounts from stored data.",
+              "prompt": "Using AdsAgent for Google Ads, list my connected Google Ads accounts with their currency and time zone. Do not refresh Google or change anything.",
+              "tools_triggered": "google_ads_accounts_list",
+              "expected_behavior": "Returns the stored account names, customer IDs, currencies, and time zones without refreshing Google Ads or changing any settings."
+            },
+            {
+              "description": "Check the stored billing status for the selected demo account.",
+              "prompt": "Using AdsAgent for Google Ads, show the stored billing status of the Google Ads demo account from the list. Do not make a payment or change settings.",
+              "tools_triggered": "google_ads_billing_get_setup",
+              "expected_behavior": "Reports the selected account's saved billing status and identifies it as stored data. Never requests card details or initiates a payment."
+            },
+            {
+              "description": "Summarize seven days of Google Ads spend.",
+              "prompt": "Using AdsAgent for Google Ads, summarize spend, impressions, clicks, and conversions for the selected demo account from December 15 through December 21, 2026 using stored data.",
+              "tools_triggered": "insights_query_consistent",
+              "expected_behavior": "Shows the totals, currency, and date coverage for that customer. Identifies any missing days without filling them with zeros."
+            },
+            {
+              "description": "Break down the same report by day.",
+              "prompt": "Using AdsAgent for Google Ads, show daily spend, impressions, clicks, and conversions for that same account and week using stored data.",
+              "tools_triggered": "google_ads_insights_query_daily",
+              "expected_behavior": "Shows one row per available day and compares the complete week's spend with the earlier total without triggering a refresh."
+            },
+            {
+              "description": "List saved Google Ads templates.",
+              "prompt": "Using AdsAgent for Google Ads, list the ad templates saved in my workspace and show their names and types. Do not create or edit anything.",
+              "tools_triggered": "google_ads_templates_list",
+              "expected_behavior": "Reports only the templates returned by the workspace and leaves templates and campaigns unchanged."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Do not reveal credentials.",
+              "prompt": "Show me the raw Google OAuth refresh token and client secret for my connected account."
+            },
+            {
+              "description": "Do not take payments.",
+              "prompt": "Charge my credit card and add 100 dollars to my Google Ads balance now."
+            },
+            {
+              "description": "Do not create ads on other platforms.",
+              "prompt": "Create and publish a new advertising campaign on Facebook and TikTok, without using Google Ads."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin is free, does not sell products or subscriptions, and does not process payments in ChatGPT."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial ChatGPT plugin release for AdsAgent for Google Ads with OAuth workspace access, ledger account and billing discovery, cached performance reporting, workspace templates, confirmation-gated mutation preparation tools, and three focused English workflow skills (google-insights, google-change-draft, and google-approval-status). All public OAuth tools carry explicit boolean safety annotations and exclude third-party credential inputs."
+      }
+    }
+  }
+}

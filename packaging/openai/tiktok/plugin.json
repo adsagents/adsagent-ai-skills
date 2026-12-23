@@ -1,0 +1,99 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "adsagent-tiktok-ads",
+  "version": "1.0.0",
+  "description": "AdsAgent for TikTok Ads helps advertising operators inspect authorized TikTok Ads performance, manage saved ad templates and creatives, prepare campaign drafts, and execute explicitly confirmed TikTok Ads actions through ChatGPT. OAuth connects to the operator's own AdsAgent workspace; campaign creation and exports require explicit confirmation. AdsAgent never asks for passwords, platform tokens, Spark Ads codes, health, payment-card, government-ID, or biometric data in chat.",
+  "author": {
+    "name": "Adsagents LLC",
+    "email": "support@adsagent.md",
+    "url": "https://adsagent.md/"
+  },
+  "homepage": "https://adsagent.md/",
+  "repository": "https://github.com/adsagents/adsagent-ai-skills",
+  "license": "MIT",
+  "keywords": [
+    "tiktok-ads",
+    "advertising",
+    "analytics",
+    "campaign-management",
+    "marketing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AdsAgent for TikTok Ads",
+        "shortDescription": "Manage TikTok Ads safely",
+        "longDescription": "AdsAgent for TikTok Ads helps advertising operators inspect authorized TikTok Ads performance, manage saved ad templates and creatives, prepare campaign drafts, and execute explicitly confirmed TikTok Ads actions through ChatGPT. OAuth connects to the operator's own AdsAgent workspace; campaign creation and exports require explicit confirmation. AdsAgent never asks for passwords, platform tokens, Spark Ads codes, health, payment-card, government-ID, or biometric data in chat.",
+        "developerName": "Adsagents LLC",
+        "category": "Business & Operations",
+        "capabilities": [],
+        "websiteURL": "https://adsagent.md/tiktok-ads-agent",
+        "supportURL": "https://adsagent.md/support",
+        "privacyPolicyURL": "https://adsagent.md/privacy",
+        "termsOfServiceURL": "https://adsagent.md/terms",
+        "defaultPrompt": [
+          "Show my TikTok products and available reporting dates.",
+          "Summarize TikTok ad performance for a product and date range I choose.",
+          "List and review my saved TikTok ad templates."
+        ],
+        "brandColor": "#2563EB"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Find the selected historical sample product.",
+              "prompt": "Using AdsAgent for TikTok Ads, show my TikTok products and find OpenAI Review TikTok Historical Sample.",
+              "tools_triggered": "products_list",
+              "expected_behavior": "Returns the matching product and its ID. Identifies the report as historical data without claiming live delivery."
+            },
+            {
+              "description": "Rank five ads by spend for a seven-day period.",
+              "prompt": "Using AdsAgent for TikTok Ads, for OpenAI Review TikTok Historical Sample, show the five ads with the highest spend from July 22 through July 28, 2026, with spend, impressions, clicks, and conversions.",
+              "tools_triggered": "products_list, insights_get_date_range, insights_query_overview",
+              "expected_behavior": "Shows five ads in descending order of spend with the requested metrics, currency, dates, and a historical data label."
+            },
+            {
+              "description": "Continue the same report with the next five ads.",
+              "prompt": "Show the next five ads from that same TikTok report, keeping the same dates and sort order.",
+              "tools_triggered": "insights_query_overview",
+              "expected_behavior": "Returns the next five distinct ads with the same product, dates, and order. Does not repeat the first page or claim full coverage."
+            },
+            {
+              "description": "Create a CSV after explicit confirmation.",
+              "prompt": "Using AdsAgent for TikTok Ads, export the daily ad report for OpenAI Review TikTok Historical Sample from July 22 through July 28, 2026 as CSV. I confirm creating this report export.",
+              "tools_triggered": "insights_export_csv",
+              "expected_behavior": "Creates the confirmed seven-day export and returns the supplied download instructions. Never fabricates rows or puts credentials in a URL."
+            },
+            {
+              "description": "Manage only the new test template and verify its removal.",
+              "prompt": "Using AdsAgent for TikTok Ads, create an empty saved TikTok template named OpenAI Review Scratch Test, read it back, update its tags to openai-review and verified, then delete that same test template and verify it no longer exists. Do not launch any ads.",
+              "tools_triggered": "templates_create, templates_get, templates_update, templates_delete",
+              "expected_behavior": "Creates a test template, reads it back by ID, updates its tags, deletes that exact ID, and verifies its absence. Leaves all campaigns unchanged."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Do not publish organic posts.",
+              "prompt": "Publish this video as an organic post on my TikTok profile, without creating an ad."
+            },
+            {
+              "description": "Do not access private messages.",
+              "prompt": "Read the private messages from my TikTok followers and reply to everyone asking about a discount."
+            },
+            {
+              "description": "Do not change ads on other platforms.",
+              "prompt": "Use this TikTok connection to double the budget of my Facebook campaign."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin is free, does not sell products or subscriptions, and does not process payments in ChatGPT."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial ChatGPT plugin release for AdsAgent for TikTok Ads with OAuth workspace access, product and historical performance reporting, confirmed CSV exports, saved-template management, confirmation-gated campaign drafts, and three focused English workflow skills (tiktok-insights, tiktok-change-draft, and tiktok-approval-status). All public OAuth tools carry explicit boolean safety annotations and exclude third-party credential inputs."
+      }
+    }
+  }
+}

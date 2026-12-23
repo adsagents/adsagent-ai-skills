@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Build separate OpenAI plugin ZIPs for Meta, Google Ads, and TikTok Ads.
+  Bind each OAuth resource to its channel's MCP URL and check it on import.
+- Add Google Ads and TikTok Ads guides for performance charts, approval
+  summaries, and checking uncertain changes without submitting them again.
+
 ## 0.7.90 - 2026-12-22
 
 - Align the OpenAI Meta plugin metadata with its published listing, and add

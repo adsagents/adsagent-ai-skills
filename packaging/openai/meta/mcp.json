@@ -17,7 +17,8 @@
             "baseScopes": [
               "mcp",
               "mcp.optimize.write"
-            ]
+            ],
+            "resource": "https://adsagent.md/mcp/v2"
           }
         }
       }

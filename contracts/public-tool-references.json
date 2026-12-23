@@ -747,6 +747,30 @@
             "tenant_scope"
           ],
           "required_capability": "mcp.assets.refresh"
+        },
+        {
+          "name": "google_ads_billing_get_setup",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "google_ads_deep_analysis_export",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "google_ads_deep_analysis_query",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "google_ads_insights_query_daily",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "google_ads_task_get",
+          "required_capability": "mcp.read"
+        },
+        {
+          "name": "google_ads_tasks_list",
+          "required_capability": "mcp.read"
         }
       ]
     },
@@ -985,6 +1009,54 @@
             "deep_diagnosis",
             "mcp_authenticated"
           ],
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "assets_list_ad_accounts",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "campaigns_quick_create_batch",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "creatives_get",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "insights_export_csv",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "insights_get_date_range",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "notifications_list_rejected",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "tasks_get_create_detail",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "tasks_list",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "templates_create",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "templates_delete",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "templates_get",
+          "required_capability": "mcp_authenticated"
+        },
+        {
+          "name": "templates_update",
           "required_capability": "mcp_authenticated"
         }
       ]

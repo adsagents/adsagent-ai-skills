@@ -360,6 +360,17 @@ def validate_reference_contract(root: Path = ROOT) -> None:
         validate_documented_tool_names(text, allowed)
 
 
+def validate_manifest_channel(payload: dict[str, Any], channel: str) -> bool:
+    """Reject conflicting declarations and report whether the channel was specified."""
+    aliases = {"google_ads": "google", "google-ads": "google"}
+    declarations = [payload[key] for key in ("platform", "channel") if key in payload]
+    for value in declarations:
+        normalized = str(value).lower()
+        if aliases.get(normalized, normalized) != channel:
+            raise ManifestValidationError(f"{channel}: manifest declares channel {value}")
+    return bool(declarations)
+
+
 def validate_manifest(
     channel: str,
     manifest_path: Path,
@@ -374,19 +385,7 @@ def validate_manifest(
             raise ManifestValidationError(
                 f"{channel}: unsupported manifest version"
             )
-        declared_channel = payload.get("platform") or payload.get("channel")
-        aliases = {
-            "meta": "meta",
-            "google": "google",
-            "google_ads": "google",
-            "google-ads": "google",
-            "tiktok": "tiktok",
-        }
-        normalized_channel = aliases.get(str(declared_channel).lower())
-        if declared_channel is not None and normalized_channel != channel:
-            raise ManifestValidationError(
-                f"{channel}: manifest declares channel {declared_channel}"
-            )
+        validate_manifest_channel(payload, channel)
     tools, gated_tools = _manifest_entries(payload)
     available_tools = _merge_entry_indexes(tools, gated_tools)
     if (

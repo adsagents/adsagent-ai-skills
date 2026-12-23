@@ -64,14 +64,8 @@ def _release(prefix: str = "") -> dict[str, bytes]:
             }
         },
     }
-    mcp = {
-        "mcpServers": {
-            "live-key": {
-                "url": "https://adsagent.md/mcp/v2",
-                "extensions": {"com.openai": {"auth": {"type": "oauth"}}},
-            }
-        }
-    }
+    mcp = json.loads((ROOT / "packaging/openai/meta/mcp.json").read_bytes())
+    mcp["mcpServers"]["live-key"] = mcp["mcpServers"].pop("adsagent")
     legacy = {"name": "adsagent", "version": "1.0.2"}
     entries = {
         "plugin.json": json.dumps(manifest).encode(),

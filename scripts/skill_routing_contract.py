@@ -11,6 +11,7 @@ _RELIABILITY = re.compile(
     r"限流|重试|超时|部分完成|服务不可用",
     re.IGNORECASE,
 )
+_STALE_SESSION = re.compile(r"\bstale[-_ ]sessions?\b|\bsession is stale\b", re.IGNORECASE)
 _SETUP = re.compile(
     r"\b(?:connect|install|setup|oauth|mcp token|reconnect|authorization)\b|"
     r"连接|安装|鉴权|授权|重新注册",
@@ -723,7 +724,9 @@ def expected_skill_activation(prompt: str) -> tuple[str, ...]:
         return ("agent-scheduled-tasks",)
     if _NOTIFICATIONS.search(prompt):
         return ("adsagent-notifications",)
-    if _RELIABILITY.search(prompt):
+    if _RELIABILITY.search(prompt) or (
+        _ADSAGENT.search(prompt) and _STALE_SESSION.search(prompt)
+    ):
         return ("adsagent-reliability",)
     if _SETUP.search(prompt):
         return ("adsagent-setup",)

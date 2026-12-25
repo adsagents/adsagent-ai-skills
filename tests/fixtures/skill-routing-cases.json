@@ -1000,6 +1000,21 @@
     "expected": ["agent-scheduled-tasks"]
   },
   {
+    "id": "adsagent_stale_session",
+    "prompt": "The AdsAgent MCP reports a stale session.",
+    "expected": ["adsagent-reliability"]
+  },
+  {
+    "id": "adsagent_stale_session_channel",
+    "prompt": "AdsAgent Meta MCP returned stale_session.",
+    "expected": ["adsagent-reliability"]
+  },
+  {
+    "id": "unrelated_stale_session",
+    "prompt": "My browser has a stale session.",
+    "expected": []
+  },
+  {
     "id": "reliability_429",
     "prompt": "AdsAgent returned 429 with Retry-After. Recover safely.",
     "expected": ["adsagent-reliability"]

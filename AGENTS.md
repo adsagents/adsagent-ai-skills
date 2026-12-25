@@ -11,6 +11,9 @@ public.
 
 ## Validation
 
+For broad routing searches use Bash with `set -o pipefail` and `rg --no-config --json -F -g SKILL.md -- 'connection-routing.md' skills/ | agent-brief search`. Check both statuses. Read applicable instructions in full and run every validator.
+Use `agent-brief help` for other previews. If unavailable, use native tools and report counts first.
+
 - `uv run --no-project --managed-python --python 3.12 --with pytest==9.0.2 python -m pytest -q`
 - `uv run --no-project --managed-python --python 3.12 python scripts/validate_tri_channel_pack.py`
 - `uv run --no-project --managed-python --python 3.12 python scripts/validate_public_tool_manifests.py`

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Locate repeated routing references before reading the matching skills.
 - Reuse identical routing and data rules within a task while checking each workflow separately.
 - Guide `meta-copy` to confirm approved cards one per turn, reading each result before sending the next, and stop on the first quota deferral.
 - Build separate OpenAI plugin ZIPs for Meta, Google Ads, and TikTok Ads.

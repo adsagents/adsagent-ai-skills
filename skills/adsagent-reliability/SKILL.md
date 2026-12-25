@@ -1,22 +1,20 @@
 ---
 name: adsagent-reliability
-description: Use when an AdsAgent MCP call fails, retries, fans out, queues, or returns disputed data.
+description: Use when an AdsAgent MCP call fails, retries, fans out, queues, or has disputed data or a stale session.
 ---
 
 # AdsAgent Reliability
 
 Follow [routing](connection-routing.md) and [data rules](data-boundary.md).
 
-1. Classify as read retry, queued work, known-not-sent write,
-   uncertain write, or operator review.
+1. Classify read retry, queue, known-not-sent write, uncertain write, or operator review.
 2. Obey `next_action`, `task_ref`, `Retry-After`, and capability
    gates. Wait for `poll_after_ms` before each task poll and stop at terminal;
    retain task refs at deadlines; never resubmit.
    Never infer a retry from prose alone.
 3. Retry bounded reads or advertised proven-unsent recovery. Never replay
    sent or uncertain writes; recover serially.
-4. Use terminal results. Preserve completeness, receipts,
-   continuation, and `support_ref` boundaries.
+4. Use terminal results. Keep completeness, receipts, continuation and `support_ref` boundaries.
 5. For reconciled Meta create/copy, follow read-only
    `create_reconciliation.next_action` once; never replay.
 6. After two failures or disputed data, follow

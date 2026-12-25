@@ -6,6 +6,9 @@ description: Use when an AdsAgent request is ambiguous, spans channels, or needs
 # AdsAgent Router
 
 Follow [routing](connection-routing.md) and [data rules](data-boundary.md).
+Reuse identical references in context from this installed pack for this task.
+Reload if unsure. Recheck live connections and capabilities per workflow.
+Load only the skills needed for the current step.
 
 Use this router for ambiguous workflows or OAuth tenants; otherwise load
 the matching skill:

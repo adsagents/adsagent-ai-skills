@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reuse identical routing and data rules within a task while checking each workflow separately.
 - Build separate OpenAI plugin ZIPs for Meta, Google Ads, and TikTok Ads.
   Bind each OAuth resource to its channel's MCP URL and check it on import.
 - Add Google Ads and TikTok Ads guides for performance charts, approval

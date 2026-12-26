@@ -5,12 +5,15 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any
 
 try:
+    from public_manifest_comparison import (
+        _validate_references_available,
+        validate_manifest_channel,
+    )
     from public_manifest_entries import (
         ManifestValidationError,
         _entries as _entries,
@@ -19,11 +22,30 @@ try:
         _manifest_entries,
         _merge_entry_indexes,
         _normalize_tool_name as _normalize_tool_name,
-        _string_set,
+        _string_set as _string_set,
     )
-    from skill_contract import SkillContractError, read_skill_bundle
-    from tool_identifiers import INLINE_CODE_IDENTIFIER_RE, NON_TOOL_IDENTIFIERS, TOOL_PREFIXES
+    from public_tool_documentation import (
+        _assert_registered_names_use_known_prefixes,
+        _collect_documentation_sources,
+        _mentions_tool,
+        _validate_channel_references,
+        documented_tool_names as documented_tool_names,
+        validate_documented_tool_names,
+    )
+    from skill_contract import (
+        SkillContractError as SkillContractError,
+        read_skill_bundle as read_skill_bundle,
+    )
+    from tool_identifiers import (
+        INLINE_CODE_IDENTIFIER_RE as INLINE_CODE_IDENTIFIER_RE,
+        NON_TOOL_IDENTIFIERS as NON_TOOL_IDENTIFIERS,
+        TOOL_PREFIXES as TOOL_PREFIXES,
+    )
 except ModuleNotFoundError:  # Imported as scripts.validate_public_tool_manifests.
+    from scripts.public_manifest_comparison import (
+        _validate_references_available,
+        validate_manifest_channel,
+    )
     from scripts.public_manifest_entries import (
         ManifestValidationError,
         _entries as _entries,
@@ -32,11 +54,24 @@ except ModuleNotFoundError:  # Imported as scripts.validate_public_tool_manifest
         _manifest_entries,
         _merge_entry_indexes,
         _normalize_tool_name as _normalize_tool_name,
-        _string_set,
+        _string_set as _string_set,
     )
-    from scripts.skill_contract import SkillContractError, read_skill_bundle
+    from scripts.public_tool_documentation import (
+        _assert_registered_names_use_known_prefixes,
+        _collect_documentation_sources,
+        _mentions_tool,
+        _validate_channel_references,
+        documented_tool_names as documented_tool_names,
+        validate_documented_tool_names,
+    )
+    from scripts.skill_contract import (
+        SkillContractError as SkillContractError,
+        read_skill_bundle as read_skill_bundle,
+    )
     from scripts.tool_identifiers import (
-        INLINE_CODE_IDENTIFIER_RE, NON_TOOL_IDENTIFIERS, TOOL_PREFIXES,
+        INLINE_CODE_IDENTIFIER_RE as INLINE_CODE_IDENTIFIER_RE,
+        NON_TOOL_IDENTIFIERS as NON_TOOL_IDENTIFIERS,
+        TOOL_PREFIXES as TOOL_PREFIXES,
     )
 
 
@@ -54,17 +89,6 @@ CHANNEL_SKILL_MAP = {
     "google-ads-manage": "google",
     "tiktok-insights": "tiktok",
 }
-
-
-def _assert_registered_names_use_known_prefixes(names: set[str]) -> None:
-    unknown = sorted(
-        name for name in names if not name.startswith(TOOL_PREFIXES)
-    )
-    if unknown:
-        raise ManifestValidationError(
-            "registered tools use unknown prefix families: "
-            + ", ".join(unknown)
-        )
 
 
 def _load_json(path: Path) -> Any:
@@ -92,63 +116,6 @@ def _load_reference_contract(root: Path) -> dict[str, Any]:
     return channels
 
 
-def documented_tool_names(
-    text: str,
-    *,
-    prefixes: tuple[str, ...] | None = None,
-) -> set[str]:
-    """Extract callable-looking public tool names from inline code."""
-    active_prefixes = prefixes or TOOL_PREFIXES
-    return {
-        name
-        for name in INLINE_CODE_IDENTIFIER_RE.findall(text)
-        if name.startswith(active_prefixes)
-        and name not in NON_TOOL_IDENTIFIERS
-        and not name.endswith("_tool")
-    }
-
-
-def _collect_documentation_sources(root: Path) -> list[tuple[str, str]]:
-    sources: list[tuple[str, str]] = []
-    skills_root = root / "skills"
-    if skills_root.is_dir():
-        for skill_dir in sorted(skills_root.iterdir()):
-            if not skill_dir.is_dir():
-                continue
-            try:
-                text, _ = read_skill_bundle(root, skill_dir.name)
-            except SkillContractError as exc:
-                raise ManifestValidationError(str(exc)) from exc
-            sources.append((skill_dir.name, text))
-    for relative in ("README.md",):
-        path = root / relative
-        if path.is_file():
-            sources.append((relative, path.read_text(encoding="utf-8")))
-    docs_root = root / "docs"
-    if docs_root.is_dir():
-        for path in sorted(docs_root.glob("*.md")):
-            sources.append(
-                (str(path.relative_to(root)), path.read_text(encoding="utf-8"))
-            )
-    return sources
-
-
-def validate_documented_tool_names(
-    text: str,
-    registered_names: set[str],
-    *,
-    prefixes: tuple[str, ...] | None = None,
-) -> None:
-    unregistered = sorted(
-        documented_tool_names(text, prefixes=prefixes) - registered_names
-    )
-    if unregistered:
-        raise ManifestValidationError(
-            "skill references unregistered tools: "
-            + ", ".join(unregistered)
-        )
-
-
 def validate_reference_contract(root: Path = ROOT) -> None:
     channels = _load_reference_contract(root)
     registered_names: set[str] = set()
@@ -156,44 +123,9 @@ def validate_reference_contract(root: Path = ROOT) -> None:
     for channel, contract in channels.items():
         if channel not in CHANNELS or not isinstance(contract, dict):
             raise ManifestValidationError(f"invalid channel contract: {channel}")
-        bundles = contract.get("skill_bundles")
-        references = contract.get("tools")
-        if not isinstance(bundles, list) or not isinstance(references, list):
-            raise ManifestValidationError(
-                f"{channel} contract must define skill_bundles and tools"
-            )
-        names: set[str] = set()
-        for reference in references:
-            if not isinstance(reference, dict) or not isinstance(
-                reference.get("name"), str
-            ):
-                raise ManifestValidationError(
-                    f"{channel} has malformed tool reference"
-                )
-            name = reference["name"]
-            if name in names:
-                raise ManifestValidationError(
-                    f"{channel} has duplicate tool reference: {name}"
-                )
-            names.add(name)
-            registered_names.add(name)
+        names = _validate_channel_references(root, channel, contract)
         channel_names[channel] = names
-        bundle_text = ""
-        for skill_name in bundles:
-            try:
-                text, _ = read_skill_bundle(root, str(skill_name))
-            except SkillContractError as exc:
-                raise ManifestValidationError(str(exc)) from exc
-            bundle_text += "\n" + text
-        for reference in references:
-            name = reference["name"]
-            if re.search(
-                rf"(?<![a-z0-9_]){re.escape(name)}(?![a-z0-9_])",
-                bundle_text,
-            ) is None:
-                raise ManifestValidationError(
-                    f"{channel} tool reference is not documented: {name}"
-                )
+        registered_names |= names
 
     _assert_registered_names_use_known_prefixes(registered_names)
 
@@ -201,17 +133,6 @@ def validate_reference_contract(root: Path = ROOT) -> None:
         channel = CHANNEL_SKILL_MAP.get(label)
         allowed = channel_names[channel] if channel else registered_names
         validate_documented_tool_names(text, allowed)
-
-
-def validate_manifest_channel(payload: dict[str, Any], channel: str) -> bool:
-    """Reject conflicting declarations and report whether the channel was specified."""
-    aliases = {"google_ads": "google", "google-ads": "google"}
-    declarations = [payload[key] for key in ("platform", "channel") if key in payload]
-    for value in declarations:
-        normalized = str(value).lower()
-        if aliases.get(normalized, normalized) != channel:
-            raise ManifestValidationError(f"{channel}: manifest declares channel {value}")
-    return bool(declarations)
 
 
 def validate_manifest(
@@ -240,65 +161,7 @@ def validate_manifest(
             f"{channel}: tool_count does not match tools"
         )
 
-    missing: list[str] = []
-    gate_mismatches: list[str] = []
-    capability_mismatches: list[str] = []
-    for reference in contract["tools"]:
-        name = reference["name"]
-        expected_gates = _string_set(
-            reference.get("capability_gate"),
-            label=f"{name}.expected_capability_gate",
-        ) | _string_set(
-            reference.get("capability_gates"),
-            label=f"{name}.expected_capability_gates",
-        )
-        expected_capabilities = _string_set(
-            reference.get("required_capability"),
-            label=f"{name}.expected_required_capability",
-        ) | _string_set(
-            reference.get("required_capabilities"),
-            label=f"{name}.expected_required_capabilities",
-        )
-        actual = available_tools.get(name)
-        if actual is None:
-            missing.append(name)
-            continue
-        actual_gates = actual["capability_gates"]
-        unproven_gates = expected_gates - actual_gates
-        if unproven_gates:
-            rendered = ",".join(sorted(actual_gates)) or "<absent>"
-            gate_mismatches.append(
-                f"{name} ({rendered} does not prove "
-                f"{','.join(sorted(unproven_gates))})"
-            )
-        actual_capabilities = actual["required_capabilities"]
-        unproven_capabilities = (
-            expected_capabilities - actual_capabilities
-        )
-        if unproven_capabilities:
-            rendered = (
-                ",".join(sorted(actual_capabilities)) or "<absent>"
-            )
-            capability_mismatches.append(
-                f"{name} ({rendered} does not prove "
-                f"{','.join(sorted(unproven_capabilities))})"
-            )
-
-    if missing or gate_mismatches or capability_mismatches:
-        details = []
-        if missing:
-            details.append("missing tools: " + ", ".join(sorted(missing)))
-        if gate_mismatches:
-            details.append(
-                "capability gate mismatch: "
-                + ", ".join(sorted(gate_mismatches))
-            )
-        if capability_mismatches:
-            details.append(
-                "required capability mismatch: "
-                + ", ".join(sorted(capability_mismatches))
-            )
-        raise ManifestValidationError(f"{channel}: {'; '.join(details)}")
+    _validate_references_available(channel, contract["tools"], available_tools)
 
 
 def validate_optional_manifests(
@@ -347,9 +210,7 @@ def validate_no_deprecated_references(root: Path = ROOT) -> None:
     offenders: list[str] = []
     for label, text in _collect_documentation_sources(root):
         for name in sorted(deprecated):
-            if re.search(
-                rf"(?<![a-z0-9_]){re.escape(name)}(?![a-z0-9_])", text
-            ):
+            if _mentions_tool(name, text):
                 offenders.append(f"{label}: {name}")
     if offenders:
         raise ManifestValidationError(

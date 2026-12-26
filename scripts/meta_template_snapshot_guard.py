@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 
 if not __package__:
+    from meta_template_snapshot_blockers import _binding_blockers, _persistence_blockers
     from meta_template_write_diagnostics import (
         MAX_PUBLIC_DIAGNOSTIC_ITEM_LENGTH, MAX_PUBLIC_DIAGNOSTIC_ITEMS,
         MAX_PUBLIC_DIAGNOSTIC_SCAN_ITEMS, MAX_PUBLIC_SUPPORT_REF_LENGTH,
@@ -20,6 +21,7 @@ if not __package__:
         _public_support_ref_from_payload, _scalar_summary,
     )
 else:
+    from .meta_template_snapshot_blockers import _binding_blockers, _persistence_blockers
     from .meta_template_write_diagnostics import (
         MAX_PUBLIC_DIAGNOSTIC_ITEM_LENGTH, MAX_PUBLIC_DIAGNOSTIC_ITEMS,
         MAX_PUBLIC_DIAGNOSTIC_SCAN_ITEMS, MAX_PUBLIC_SUPPORT_REF_LENGTH,
@@ -110,34 +112,7 @@ def evaluate_snapshot(
             reason="read-back is not bound to the accepted write",
         )
 
-    blockers: list[str] = []
-    if evidence.persisted is not True:
-        blockers.append("persistence not authoritative")
-    if evidence.legacy_projection is not False:
-        blockers.append("legacy projection")
-    if evidence.default_only_projection is not False:
-        blockers.append("default-only projection")
-    if (
-        not isinstance(evidence.unaccounted_empty_levels, tuple)
-        or evidence.unaccounted_empty_levels
-    ):
-        blockers.append("unaccounted empty config")
-    if not all(
-        value is True
-        for value in (
-            evidence.campaign_config_accounted_for,
-            evidence.adset_config_accounted_for,
-            evidence.ad_config_accounted_for,
-        )
-    ):
-        blockers.append("configuration levels not fully accounted for")
-    if evidence.rejected_paths_complete is not True:
-        blockers.append("rejected-path report incomplete")
-    if evidence.launch_critical_coverage_complete is not True:
-        blockers.append("launch-critical coverage incomplete")
-    if evidence.machine_verifiable_readiness is not True:
-        blockers.append("readiness evidence missing")
-
+    blockers = _persistence_blockers(evidence)
     if blockers:
         return TemplateSnapshotDecision(
             state="saved_unverified",
@@ -145,15 +120,7 @@ def evaluate_snapshot(
             reason="; ".join(blockers),
         )
 
-    binding_blockers: list[str] = []
-    if evidence.fresh_read_immediately_before_prepare is not True:
-        binding_blockers.append("fresh pre-prepare read missing")
-    if evidence.prepare_bound_to_revision is not True:
-        binding_blockers.append("prepare is not bound to snapshot revision")
-    if evidence.confirmation_token_bound_to_revision is not True:
-        binding_blockers.append(
-            "confirmation token is not bound to snapshot revision"
-        )
+    binding_blockers = _binding_blockers(evidence)
     if binding_blockers:
         return TemplateSnapshotDecision(
             state="snapshot_persisted_unbound",

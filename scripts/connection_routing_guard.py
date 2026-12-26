@@ -12,6 +12,11 @@ from dataclasses import asdict, dataclass, field
 from threading import RLock
 from typing import Any, Mapping, Sequence
 
+if not __package__:
+    from connection_selection import select_connection as _select_connection
+else:
+    from .connection_selection import select_connection as _select_connection
+
 
 HANDLE_FIELDS = frozenset({
     "approval_ref", "confirm_token", "task_ref", "mutation_ref", "upload_ref",
@@ -61,49 +66,12 @@ def resolve_connection(
     reads, with complete coverage. Names, spend, role labels and permission
     failures alone are not ownership evidence.
     """
-    _text(resource)
-    available = tuple(c for c in connections if c.resource == resource)
-    if len({c.link_id for c in available}) != len(available):
-        raise RouteError("invalid_connection_catalog")
-    if not available:
-        raise RouteError("connection_unavailable")
-
-    if bound is not None:
-        if bound.resource != resource:
-            raise RouteError("resource_mismatch")
-        matches = tuple(c for c in available if c.link_id == bound.link_id)
-        if not matches:
-            raise RouteError("connection_unavailable")
-        if matches[0] != bound:
-            raise RouteError("profile_mismatch")
-        candidates = (bound,)
-    else:
-        candidates = available
-
-    if requested_link_id is not None:
-        _text(requested_link_id)
-        candidates = tuple(c for c in candidates if c.link_id == requested_link_id)
-    if requested_profile_id is not None:
-        _text(requested_profile_id)
-        candidates = tuple(c for c in candidates if c.profile_id == requested_profile_id)
-    if not candidates:
-        raise RouteError("connection_mismatch")
-
-    if ownership_candidates is not None:
-        if not ownership_complete:
-            raise RouteError("ownership_incomplete")
-        owners = set(ownership_candidates)
-        if any(c.resource != resource for c in owners):
-            raise RouteError("resource_mismatch")
-        if not owners.issubset(set(available)):
-            raise RouteError("connection_unavailable")
-        candidates = tuple(c for c in candidates if c in owners)
-        if not candidates:
-            raise RouteError("scope_not_found")
-
-    if len(candidates) != 1:
-        raise RouteError("connection_selection_required", candidates)
-    return candidates[0]
+    return _select_connection(
+        resource, connections, bound=bound,
+        requested_link_id=requested_link_id, requested_profile_id=requested_profile_id,
+        ownership_candidates=ownership_candidates, ownership_complete=ownership_complete,
+        text=_text, error=RouteError,
+    )
 
 
 @dataclass

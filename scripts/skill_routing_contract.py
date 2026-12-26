@@ -2,649 +2,104 @@
 
 from __future__ import annotations
 
-import re
-
 if not __package__:
-    from meta_template_patterns import (
-        _META_TEMPLATE_OPERATION, _META_TEMPLATE_TOPIC, _META_TEMPLATE_TOKEN,
-        _META_TEMPLATE_ANALYTICS, _META_TEMPLATE_ANALYTICS_SIGNAL,
-        _META_TEMPLATE_ANALYTICS_NOUN, _META_TEMPLATE_ANALYTICS_WINDOW,
-        _META_TEMPLATE_LIFECYCLE_VERB, _META_TEMPLATE_UNAMBIGUOUS_LIFECYCLE_VERB,
-        _META_TEMPLATE_ANALYTICS_CONTAINER, _META_TEMPLATE_RELATIONAL_CONTAINER,
-        _META_TEMPLATE_DIRECT_OBJECT_BLOCKER, _META_TEMPLATE_POSSESSIVE_OF,
-        _META_TEMPLATE_POST_QUALIFIER, _NON_AD_TEMPLATE_MODIFIER, _META_TEMPLATE_LEADING_QUALIFIER,
-        _META_TEMPLATE_CONFIGURATION_SUFFIX, _META_TEMPLATE_RELATIVE_MARKER, _META_TEMPLATE_GROUPING_RELATION,
-        _META_TEMPLATE_ANALYTICS_COMPOUND_SUFFIX, _META_TEMPLATE_ANALYTICS_VISUAL_SUFFIX,
-        _META_TEMPLATE_ANALYTICS_RELATION_SUFFIX, _META_TEMPLATE_ANALYTICS_NOUN_SUFFIX,
-        _META_TEMPLATE_TERMINAL_ANALYTICS_SUFFIX, _META_TEMPLATE_GENERIC_ANALYTICS_SUFFIX,
-        _META_TEMPLATE_TITLE_CASE_SUFFIX, _META_TEMPLATE_NAMING,
-        _ACTION_COORDINATOR, _COORDINATED_ACTION_START, _DIRECT_OBJECT_COORDINATOR, _COMPOUND_TEMPLATE_MODIFIER,
+    from diagnosis_routing import _diagnosis_deferral
+    from google_routing import _google_route
+    from meta_template_objects import _has_meta_qualified_template_tool
+    from meta_template_patterns import _META_TEMPLATE_OPERATION
+    from meta_template_routing import _meta_route
+    from skill_routing_patterns import (
+        _ADSAGENT,
+        _DIAGNOSIS,
+        _GOOGLE,
+        _META,
+        _META_NAME,
+        _NOTIFICATIONS,
+        _RELIABILITY,
+        _SCHEDULED,
+        _SETUP,
+        _STALE_SESSION,
+        _TEMPLATE_TOOL,
+        _TIKTOK,
     )
 else:
-    from .meta_template_patterns import (
-        _META_TEMPLATE_OPERATION, _META_TEMPLATE_TOPIC, _META_TEMPLATE_TOKEN,
-        _META_TEMPLATE_ANALYTICS, _META_TEMPLATE_ANALYTICS_SIGNAL,
-        _META_TEMPLATE_ANALYTICS_NOUN, _META_TEMPLATE_ANALYTICS_WINDOW,
-        _META_TEMPLATE_LIFECYCLE_VERB, _META_TEMPLATE_UNAMBIGUOUS_LIFECYCLE_VERB,
-        _META_TEMPLATE_ANALYTICS_CONTAINER, _META_TEMPLATE_RELATIONAL_CONTAINER,
-        _META_TEMPLATE_DIRECT_OBJECT_BLOCKER, _META_TEMPLATE_POSSESSIVE_OF,
-        _META_TEMPLATE_POST_QUALIFIER, _NON_AD_TEMPLATE_MODIFIER, _META_TEMPLATE_LEADING_QUALIFIER,
-        _META_TEMPLATE_CONFIGURATION_SUFFIX, _META_TEMPLATE_RELATIVE_MARKER, _META_TEMPLATE_GROUPING_RELATION,
-        _META_TEMPLATE_ANALYTICS_COMPOUND_SUFFIX, _META_TEMPLATE_ANALYTICS_VISUAL_SUFFIX,
-        _META_TEMPLATE_ANALYTICS_RELATION_SUFFIX, _META_TEMPLATE_ANALYTICS_NOUN_SUFFIX,
-        _META_TEMPLATE_TERMINAL_ANALYTICS_SUFFIX, _META_TEMPLATE_GENERIC_ANALYTICS_SUFFIX,
-        _META_TEMPLATE_TITLE_CASE_SUFFIX, _META_TEMPLATE_NAMING,
-        _ACTION_COORDINATOR, _COORDINATED_ACTION_START, _DIRECT_OBJECT_COORDINATOR, _COMPOUND_TEMPLATE_MODIFIER,
+    from .diagnosis_routing import _diagnosis_deferral
+    from .google_routing import _google_route
+    from .meta_template_objects import _has_meta_qualified_template_tool
+    from .meta_template_patterns import _META_TEMPLATE_OPERATION
+    from .meta_template_routing import _meta_route
+    from .skill_routing_patterns import (
+        _ADSAGENT,
+        _DIAGNOSIS,
+        _GOOGLE,
+        _META,
+        _META_NAME,
+        _NOTIFICATIONS,
+        _RELIABILITY,
+        _SCHEDULED,
+        _SETUP,
+        _STALE_SESSION,
+        _TEMPLATE_TOOL,
+        _TIKTOK,
     )
 
 
-_RELIABILITY = re.compile(
-    r"\b(?:429|503|retry-after|retry|fan[- ]?out|partial|timeout|timed[- ]out|"
-    r"verification_pending|operator review)\b|"
-    r"限流|重试|超时|部分完成|服务不可用",
-    re.IGNORECASE,
-)
-_STALE_SESSION = re.compile(r"\bstale[-_ ]sessions?\b|\bsession is stale\b", re.IGNORECASE)
-_SETUP = re.compile(
-    r"\b(?:connect|install|setup|oauth|mcp token|reconnect|authorization)\b|"
-    r"连接|安装|鉴权|授权|重新注册",
-    re.IGNORECASE,
-)
-_DIAGNOSIS = re.compile(
-    r"\b(?:deep diagnosis|diagnosis|diagnostic|account health check|"
-    r"health check|account audit|audit)\b|"
-    r"深度诊断|诊断|体检|审计|账户检查",
-    re.IGNORECASE,
-)
-_SCHEDULED = re.compile(
-    r"\b(?:scheduled task|schedule|automation|cron|heartbeat|reminder)\b|"
-    r"定时任务|自动任务|提醒|心跳",
-    re.IGNORECASE,
-)
-_NOTIFICATIONS = re.compile(
-    r"\b(?:notification|webhook|feishu|telegram|email alert)\b|"
-    r"通知|飞书|电报|邮件告警",
-    re.IGNORECASE,
-)
-# A diagnosis yields only when another action is the request: a clause that
-# opens with a recovery, setup, or notify imperative. Words in prerequisites
-# or in the problem being diagnosed do not count. A recurring diagnosis never
-# yields, so it reaches the skill that refuses recurring runs.
-_DIAGNOSIS_RECURRENCE = re.compile(
-    r"\bevery\s+(?:\d+\s+)?(?:hours?|days?|weeks?|months?|morning|night|"
-    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|"
-    r"\b(?:hourly|daily|nightly|weekly|biweekly|monthly|recurring)\b|"
-    r"每天|每日|每周|每月|每小时|定期",
-    re.IGNORECASE,
-)
-_CLAUSE_IMPERATIVE_PREFIX = (
-    r"^\s*(?:(?:please|now|then|also)\s+)*(?:(?:help|let)\s+(?:me|us)\s+)?"
-)
-_DIAGNOSIS_DEFERRALS = (
-    (
-        re.compile(
-            _CLAUSE_IMPERATIVE_PREFIX + r"(?:recover|retry|resume)\b|"
-            r"^\s*(?:请)?(?:帮我)?(?:恢复|重试)",
-            re.IGNORECASE,
-        ),
-        "adsagent-reliability",
-    ),
-    (
-        re.compile(
-            _CLAUSE_IMPERATIVE_PREFIX
-            + r"(?:re)?(?:connect|install|set\s*up|authori[sz]e)\b|"
-            r"^\s*(?:请)?(?:帮我)?(?:重新)?(?:连接|安装|授权)",
-            re.IGNORECASE,
-        ),
-        "adsagent-setup",
-    ),
-    (
-        re.compile(
-            _CLAUSE_IMPERATIVE_PREFIX
-            + r"(?:notify\s+(?:me|us)|send\s+(?:me|us)\s+an?\s+"
-            r"(?:notification|email alert))\b|^\s*(?:请)?通知我",
-            re.IGNORECASE,
-        ),
-        "adsagent-notifications",
-    ),
-)
-
-
-_DIAGNOSIS_REQUEST_START = re.compile(
-    _CLAUSE_IMPERATIVE_PREFIX
-    + r"(?:run|start|launch|perform|do|give|get|show|open|view|read|list|"
-    r"check|audit|diagnose)\b|"
-    r"^\s*(?:请)?(?:帮我)?(?:运行|开始|做|查看|打开)",
-    re.IGNORECASE,
-)
-
-
-def _diagnosis_deferral(prompt: str) -> str | None:
-    """Return the skill a diagnosis prompt defers to, or None to keep it.
-
-    Clauses are read in order; the first one that requests the diagnosis
-    itself ends the scan, so a later "then notify me" does not take over.
-    """
-    if _SCHEDULED.search(prompt) or _DIAGNOSIS_RECURRENCE.search(prompt):
-        return None
-    for clause in _CLAUSE_BREAK.split(prompt):
-        if _DIAGNOSIS.search(clause) and _DIAGNOSIS_REQUEST_START.search(clause):
-            return None
-        for pattern, skill in _DIAGNOSIS_DEFERRALS:
-            if pattern.search(clause):
-                return skill
+def _workflow_route(prompt: str) -> str | None:
+    # Diagnosis wins over scheduling and channel routes: a request to put
+    # a diagnosis on a schedule must land on the skill that refuses it.
+    if _DIAGNOSIS.search(prompt):
+        return _diagnosis_deferral(prompt) or "adsagent-diagnosis"
+    if _SCHEDULED.search(prompt):
+        return "agent-scheduled-tasks"
+    if _NOTIFICATIONS.search(prompt):
+        return "adsagent-notifications"
+    if _RELIABILITY.search(prompt) or (
+        _ADSAGENT.search(prompt) and _STALE_SESSION.search(prompt)
+    ):
+        return "adsagent-reliability"
+    if _SETUP.search(prompt):
+        return "adsagent-setup"
     return None
 
 
-_META = re.compile(
-    r"\b(?:meta|facebook|fb)(?:\s+(?:ads?|ad\s*sets?|campaigns?|templates?))?\b|"
-    r"脸书|Meta\s*广告",
-    re.IGNORECASE,
-)
-_META_NAME = re.compile(
-    r"\b(?:meta|facebook|fb)\b|脸书|Meta\s*广告",
-    re.IGNORECASE,
-)
-_TEMPLATE_TOOL = re.compile(
-    r"\btemplates_(?:reverse_engineer|create|list|get|update|delete)\b",
-    re.IGNORECASE,
-)
-_GOOGLE = re.compile(
-    r"\b(?:google ads?|adwords|pmax|mcc)\b|谷歌广告",
-    re.IGNORECASE,
-)
-_TIKTOK = re.compile(
-    r"\b(?:tiktok ads?|tt ads?)\b|抖音海外|TikTok广告",
-    re.IGNORECASE,
-)
-_META_WRITE = re.compile(
-    r"\b(?:create|copy|clone|recreate|append|change|update|pause|activate|"
-    r"budget|targeting|launch|modify)\b|"
-    r"创建|复制|克隆|追加|修改|暂停|开启|预算|定向|投放",
-    re.IGNORECASE,
-)
-_CLAUSE_BREAK = re.compile(r"[.!?;:,\n。！？；：，]")
-_ADSAGENT = re.compile(r"\badsagent\b", re.IGNORECASE)
-_GOOGLE_CREATE_VERB = (
-    r"create|launch|build|set up|add|创建|新建"
-)
-_GOOGLE_MANAGE_VERB = (
-    r"pause|resume|enable|change|update|edit|raise|lower|increase|"
-    r"decrease|remove|apply|暂停|恢复|修改|调整|删除"
-)
-_GOOGLE_CREATE = re.compile(
-    r"\b(?:create|launch|build|set up)\b|创建|新建",
-    re.IGNORECASE,
-)
-_GOOGLE_MANAGE = re.compile(
-    rf"\b(?:{_GOOGLE_MANAGE_VERB})\b|暂停|恢复|修改|调整|删除",
-    re.IGNORECASE,
-)
-# Objects documented only in google-ads-manage, even when the verb is "create".
-_GOOGLE_MANAGE_OBJECT = re.compile(
-    r"\b(?:conversion actions?|negative (?:keywords?|locations?)|"
-    r"(?:bid|bidding) strateg(?:y|ies)|portfolio|shared budgets?|"
-    r"asset groups?|experiments?|recommendations?|ad schedules?|"
-    r"retail tree|extension assets?)\b|转化操作|否定关键词|出价策略|"
-    r"素材组|实验|建议",
-    re.IGNORECASE,
-)
-_GOOGLE_READ_INTENT = re.compile(
-    r"\b(?:how (?:much|many)|what|which|why|when|show|summari[sz]e|"
-    r"report|analy[sz]e|compare|trend|breakdown|list|spend|cost|"
-    r"performance)\b|多少|分析|报告|汇总|对比|趋势|为什么|花费|表现",
-    re.IGNORECASE,
-)
-_GOOGLE_WRITE_IMPERATIVE = re.compile(
-    rf"(?:^\W*|\b(?:please|to|and|then|can you|could you|help me)\s+)"
-    rf"(?:{_GOOGLE_CREATE_VERB}|{_GOOGLE_MANAGE_VERB})\b"
-    rf"|(?:帮我|请|把|用 AdsAgent|用AdsAgent)\s*(?:{_GOOGLE_CREATE_VERB}|{_GOOGLE_MANAGE_VERB})"
-    rf"|^\W*(?:{_GOOGLE_CREATE_VERB}|{_GOOGLE_MANAGE_VERB})|把.*?(?:调整|修改|暂停|恢复|删除)",
-    re.IGNORECASE,
-)
+def _named_channels(prompt: str, template_tool: bool) -> list[str]:
+    channel_matches = (
+        (
+            "meta",
+            _META.search(prompt)
+            or (template_tool and _META_NAME.search(prompt)),
+        ),
+        ("google", _GOOGLE.search(prompt)),
+        ("tiktok", _TIKTOK.search(prompt)),
+    )
+    return [name for name, matched in channel_matches if matched]
 
 
-def _google_route(prompt: str) -> str:
-    """Route by requested object and read intent, not by a bare verb."""
-    if _GOOGLE_READ_INTENT.search(prompt) and not _GOOGLE_WRITE_IMPERATIVE.search(
-        prompt
+def _channel_route(prompt: str) -> str | None:
+    template_tool = bool(_TEMPLATE_TOOL.search(prompt))
+    named_channels = _named_channels(prompt, template_tool)
+    if len(named_channels) > 1:
+        return "adsagent-router"
+    if named_channels == ["meta"]:
+        if not template_tool:
+            return _meta_route(prompt)
+        if _has_meta_qualified_template_tool(prompt):
+            return "meta-copy"
+        return "adsagent-router"
+    if named_channels == ["google"]:
+        return _google_route(prompt)
+    if named_channels == ["tiktok"]:
+        return "tiktok-insights"
+    if (
+        template_tool
+        or _META_TEMPLATE_OPERATION.search(prompt)
+        or _ADSAGENT.search(prompt)
     ):
-        return "google-ads-insights"
-    if _GOOGLE_MANAGE_OBJECT.search(prompt) and re.search(
-        r"\badd\b", prompt, re.IGNORECASE
-    ):
-        return "google-ads-manage"
-    if _GOOGLE_CREATE.search(prompt):
-        if _GOOGLE_MANAGE_OBJECT.search(prompt):
-            return "google-ads-manage"
-        return "google-ads-create"
-    if _GOOGLE_MANAGE.search(prompt):
-        return "google-ads-manage"
-    return "google-ads-insights"
-
-
-def _bounded_template_suffix(
-    prompt: str,
-    template: re.Match[str],
-    limit: int = 120,
-) -> str:
-    suffix = prompt[template.end():template.end() + limit]
-    ends = [
-        match.start()
-        for match in _CLAUSE_BREAK.finditer(suffix)
-    ]
-    for coordinator in _ACTION_COORDINATOR.finditer(suffix):
-        coordinated = suffix[coordinator.start():]
-        following = suffix[coordinator.end():]
-        strong_boundary = re.search(
-            r"\b(?:then|but|while|whereas)\b",
-            coordinator.group(),
-            re.IGNORECASE,
-        )
-        if (
-            strong_boundary
-            or _DIRECT_OBJECT_COORDINATOR.match(coordinated)
-            or _COORDINATED_ACTION_START.match(following)
-        ):
-            ends.append(coordinator.start())
-    return suffix[:min(ends)] if ends else suffix
-
-
-def _bounded_action_clause(
-    prompt: str,
-    subject: re.Match[str],
-) -> tuple[int, int]:
-    before = prompt[:subject.start()]
-    after = prompt[subject.end():]
-    starts = [
-        match.end()
-        for pattern in (_CLAUSE_BREAK, _ACTION_COORDINATOR)
-        for match in pattern.finditer(before)
-    ]
-    ends = [
-        match.start()
-        for pattern in (_CLAUSE_BREAK, _ACTION_COORDINATOR)
-        if (match := pattern.search(after))
-    ]
-    start = max(starts) if starts else 0
-    end = subject.end() + (min(ends) if ends else len(after))
-    return start, end
-
-
-def _has_meta_qualified_template_tool(prompt: str) -> bool:
-    for tool in _TEMPLATE_TOOL.finditer(prompt):
-        start, end = _bounded_action_clause(prompt, tool)
-        clause = prompt[start:end]
-        leading = prompt[max(0, start - 60):start]
-        if (
-            _META_NAME.search(clause)
-            or _META_TEMPLATE_LEADING_QUALIFIER.search(leading)
-        ):
-            return True
-    return False
-
-
-def _has_direct_object_boundary(
-    text: str,
-    *,
-    template_plural: bool = False,
-) -> bool:
-    if _DIRECT_OBJECT_COORDINATOR.search(text):
-        return True
-    for coordinator in _ACTION_COORDINATOR.finditer(text):
-        following = text[coordinator.end():]
-        if template_plural and _COMPOUND_TEMPLATE_MODIFIER.match(following):
-            continue
-        prior_object = text[:coordinator.start()]
-        if (
-            _META_TEMPLATE_ANALYTICS_SIGNAL.search(prior_object)
-            or _META_TEMPLATE_ANALYTICS_NOUN.search(prior_object)
-            or _META_TEMPLATE_ANALYTICS_CONTAINER.search(prior_object)
-        ):
-            return True
-    return False
-
-
-def _direct_template_lifecycle_objects(
-    prompt: str,
-    verb_pattern: re.Pattern[str],
-) -> tuple[re.Match[str], ...]:
-    """Find templates directly governed by a lifecycle verb in one clause."""
-    templates = tuple(_META_TEMPLATE_TOKEN.finditer(prompt))
-    lifecycle_verbs = tuple(_META_TEMPLATE_LIFECYCLE_VERB.finditer(prompt))
-    direct: list[re.Match[str]] = []
-    for verb in verb_pattern.finditer(prompt):
-        for template in templates:
-            if template.start() < verb.end():
-                continue
-            between = prompt[verb.end():template.start()]
-            if len(between) > 100:
-                break
-            if (
-                _CLAUSE_BREAK.search(between)
-                or _has_direct_object_boundary(
-                    between,
-                    template_plural=template.group().endswith("s"),
-                )
-            ):
-                break
-            if any(
-                verb.end() <= later.start() < template.start()
-                for later in lifecycle_verbs
-                if later.start() != verb.start()
-            ):
-                break
-            normalized = re.sub(
-                r"\b(?:meta|facebook|fb)\s+ads?\b",
-                " ",
-                between,
-                flags=re.IGNORECASE,
-            )
-            normalized = _META_TEMPLATE_POSSESSIVE_OF.sub(
-                " ",
-                normalized,
-            )
-            if _META_TEMPLATE_DIRECT_OBJECT_BLOCKER.search(normalized):
-                break
-            qualifier_prefix = prompt[verb.start():template.start()]
-            qualifier_suffix = _bounded_template_suffix(prompt, template)
-            leading_prefix = prompt[max(0, verb.start() - 60):verb.start()]
-            post_qualified = (
-                _META_TEMPLATE_POST_QUALIFIER.search(qualifier_suffix)
-                and not _NON_AD_TEMPLATE_MODIFIER.search(qualifier_prefix)
-                and not _NON_AD_TEMPLATE_MODIFIER.search(qualifier_suffix)
-            )
-            if (
-                _META_NAME.search(qualifier_prefix)
-                or post_qualified
-                or _META_TEMPLATE_LEADING_QUALIFIER.search(leading_prefix)
-            ):
-                direct.append(template)
-            break
-    return tuple(direct)
-
-
-def _has_template_dimension_analytics(
-    prompt: str,
-    direct_templates: tuple[re.Match[str], ...],
-) -> tuple[bool, bool]:
-    indirect_container = False
-    suffix_analytics = False
-    lifecycle_verbs = tuple(_META_TEMPLATE_LIFECYCLE_VERB.finditer(prompt))
-    unambiguous_verbs = {
-        verb.start()
-        for verb in _META_TEMPLATE_UNAMBIGUOUS_LIFECYCLE_VERB.finditer(prompt)
-    }
-    for template in direct_templates:
-        governing = [
-            verb
-            for verb in lifecycle_verbs
-            if verb.end() <= template.start()
-        ]
-        if not governing:
-            continue
-        verb = max(governing, key=lambda match: match.start())
-        governed_by_unambiguous_verb = verb.start() in unambiguous_verbs
-        prefix = prompt[verb.end():template.start()]
-        analytics_prefix = re.sub(
-            r"\b(?:meta|facebook|fb)\s+ads?\b",
-            " meta ",
-            prefix,
-            flags=re.IGNORECASE,
-        )
-        suffix = _bounded_template_suffix(prompt, template)
-        if (
-            _META_TEMPLATE_ANALYTICS_CONTAINER.search(analytics_prefix)
-            and _META_TEMPLATE_ANALYTICS_SIGNAL.search(suffix)
-        ):
-            indirect_container = True
-        for container_pattern in (
-            _META_TEMPLATE_RELATIONAL_CONTAINER,
-            _META_TEMPLATE_ANALYTICS_NOUN,
-        ):
-            for container in container_pattern.finditer(analytics_prefix):
-                relation = analytics_prefix[container.end():]
-                if _META_TEMPLATE_RELATIVE_MARKER.search(relation):
-                    indirect_container = True
-        if (
-            _META_TEMPLATE_ANALYTICS_SIGNAL.search(suffix)
-            and _META_TEMPLATE_ANALYTICS_WINDOW.search(suffix)
-        ):
-            suffix_analytics = True
-        if (
-            _META_TEMPLATE_TERMINAL_ANALYTICS_SUFFIX.search(suffix)
-            and not governed_by_unambiguous_verb
-        ):
-            suffix_analytics = True
-        if _META_TEMPLATE_ANALYTICS_COMPOUND_SUFFIX.search(suffix):
-            suffix_analytics = True
-        if _META_TEMPLATE_ANALYTICS_VISUAL_SUFFIX.search(suffix):
-            suffix_analytics = True
-        if _META_TEMPLATE_ANALYTICS_RELATION_SUFFIX.search(suffix):
-            suffix_analytics = True
-        noun_with_window = (
-            _META_TEMPLATE_ANALYTICS_NOUN.search(suffix)
-            and _META_TEMPLATE_ANALYTICS_WINDOW.search(suffix)
-        )
-        title_case_noun = (
-            _META_TEMPLATE_TITLE_CASE_SUFFIX.search(suffix)
-            and not noun_with_window
-        )
-        if (
-            _META_TEMPLATE_ANALYTICS_NOUN_SUFFIX.search(suffix)
-            and not governed_by_unambiguous_verb
-            and not title_case_noun
-        ):
-            suffix_analytics = True
-        if noun_with_window:
-            suffix_analytics = True
-        if _META_TEMPLATE_GENERIC_ANALYTICS_SUFFIX.search(suffix):
-            suffix_analytics = True
-    return indirect_container, suffix_analytics
-
-
-def _has_direct_template_configuration(
-    prompt: str,
-    direct_templates: tuple[re.Match[str], ...],
-) -> bool:
-    for template in direct_templates:
-        suffix = _bounded_template_suffix(prompt, template)
-        if _META_TEMPLATE_CONFIGURATION_SUFFIX.search(suffix):
-            return True
-    return False
-
-
-def _has_direct_template_analytics_object(
-    prompt: str,
-    direct_templates: tuple[re.Match[str], ...],
-) -> bool:
-    for template in direct_templates:
-        suffix = _bounded_template_suffix(prompt, template)
-        if (
-            _META_TEMPLATE_ANALYTICS_COMPOUND_SUFFIX.search(suffix)
-            or _META_TEMPLATE_ANALYTICS_VISUAL_SUFFIX.search(suffix)
-            or _META_TEMPLATE_GENERIC_ANALYTICS_SUFFIX.search(suffix)
-            or _META_TEMPLATE_ANALYTICS_RELATION_SUFFIX.search(suffix)
-            or _META_TEMPLATE_ANALYTICS_NOUN_SUFFIX.search(suffix)
-        ):
-            return True
-    return False
-
-
-def _has_direct_title_case_template_object(
-    prompt: str,
-    direct_templates: tuple[re.Match[str], ...],
-) -> bool:
-    for template in direct_templates:
-        suffix = _bounded_template_suffix(prompt, template)
-        if _META_TEMPLATE_TITLE_CASE_SUFFIX.search(suffix):
-            return True
-    return False
-
-
-def _has_direct_named_template_object(
-    prompt: str,
-    direct_templates: tuple[re.Match[str], ...],
-) -> bool:
-    for template in direct_templates:
-        suffix = _bounded_template_suffix(prompt, template, limit=80)
-        if _META_TEMPLATE_NAMING.search(suffix):
-            return True
-    return False
-
-
-def _has_template_grouping_dimension(
-    prompt: str,
-    direct_templates: tuple[re.Match[str], ...],
-) -> bool:
-    for relation in _META_TEMPLATE_GROUPING_RELATION.finditer(prompt):
-        if any(
-            template.end() <= relation.start()
-            for template in direct_templates
-        ):
-            continue
-        return True
-    return False
+        return "adsagent-router"
+    return None
 
 
 def expected_skill_activation(prompt: str) -> tuple[str, ...]:
     """Return the single initial skill expected for an acceptance fixture."""
-    template_tool = bool(_TEMPLATE_TOOL.search(prompt))
-    meta_qualified_template_tool = _has_meta_qualified_template_tool(prompt)
-    channel_matches = [
-        (
-            "meta",
-            bool(
-                _META.search(prompt)
-                or (template_tool and _META_NAME.search(prompt))
-            ),
-        ),
-        ("google", bool(_GOOGLE.search(prompt))),
-        ("tiktok", bool(_TIKTOK.search(prompt))),
-    ]
-    named_channels = [name for name, matched in channel_matches if matched]
-
-    # Diagnosis wins over scheduling and channel routes: a request to put
-    # a diagnosis on a schedule must land on the skill that refuses it.
-    if _DIAGNOSIS.search(prompt):
-        return (_diagnosis_deferral(prompt) or "adsagent-diagnosis",)
-    if _SCHEDULED.search(prompt):
-        return ("agent-scheduled-tasks",)
-    if _NOTIFICATIONS.search(prompt):
-        return ("adsagent-notifications",)
-    if _RELIABILITY.search(prompt) or (
-        _ADSAGENT.search(prompt) and _STALE_SESSION.search(prompt)
-    ):
-        return ("adsagent-reliability",)
-    if _SETUP.search(prompt):
-        return ("adsagent-setup",)
-    if len(named_channels) > 1:
-        return ("adsagent-router",)
-    if (
-        template_tool
-        and not meta_qualified_template_tool
-        and named_channels in ([], ["meta"])
-    ):
-        return ("adsagent-router",)
-    if named_channels == ["meta"]:
-        template_analytics = bool(
-            _META_TEMPLATE_ANALYTICS.search(prompt)
-            or _META_TEMPLATE_ANALYTICS_NOUN.search(prompt)
-        )
-        direct_templates = _direct_template_lifecycle_objects(
-            prompt,
-            _META_TEMPLATE_LIFECYCLE_VERB,
-        )
-        unambiguous_direct_templates = _direct_template_lifecycle_objects(
-            prompt,
-            _META_TEMPLATE_UNAMBIGUOUS_LIFECYCLE_VERB,
-        )
-        named_template_object = _has_direct_named_template_object(
-            prompt,
-            direct_templates,
-        )
-        (
-            indirect_template_analytics,
-            suffix_template_analytics,
-        ) = _has_template_dimension_analytics(
-            prompt,
-            direct_templates,
-        )
-        direct_template_configuration = _has_direct_template_configuration(
-            prompt,
-            direct_templates,
-        )
-        direct_template_analytics_object = (
-            _has_direct_template_analytics_object(
-                prompt,
-                direct_templates,
-            )
-        )
-        direct_title_case_template = _has_direct_title_case_template_object(
-            prompt,
-            direct_templates,
-        )
-        template_grouping_dimension = _has_template_grouping_dimension(
-            prompt,
-            direct_templates,
-        )
-        if meta_qualified_template_tool:
-            return ("meta-copy",)
-        if named_template_object and not indirect_template_analytics:
-            return ("meta-copy",)
-        if (
-            direct_title_case_template
-            and unambiguous_direct_templates
-            and not indirect_template_analytics
-            and not direct_template_analytics_object
-        ):
-            return ("meta-copy",)
-        if template_grouping_dimension:
-            return ("meta-insights",)
-        if indirect_template_analytics:
-            return ("meta-insights",)
-        if (
-            direct_template_configuration
-        ):
-            return ("meta-copy",)
-        if suffix_template_analytics:
-            return ("meta-insights",)
-        if unambiguous_direct_templates:
-            return ("meta-copy",)
-        if (
-            not template_tool
-            and not direct_templates
-            and _META_TEMPLATE_TOPIC.search(prompt)
-            and _META_TEMPLATE_ANALYTICS_SIGNAL.search(prompt)
-            and _META_TEMPLATE_ANALYTICS_WINDOW.search(prompt)
-        ):
-            return ("meta-insights",)
-        if (
-            direct_templates
-        ):
-            return ("meta-copy",)
-        if (
-            _META_TEMPLATE_TOPIC.search(prompt)
-            and template_analytics
-        ):
-            return ("meta-insights",)
-        if (
-            _META_WRITE.search(prompt)
-            or (
-                _META_TEMPLATE_OPERATION.search(prompt)
-                and not template_analytics
-            )
-        ):
-            return ("meta-copy",)
-        return ("meta-insights",)
-    if named_channels == ["google"]:
-        return (_google_route(prompt),)
-    if named_channels == ["tiktok"]:
-        return ("tiktok-insights",)
-    if template_tool:
-        return ("adsagent-router",)
-    if _META_TEMPLATE_OPERATION.search(prompt):
-        return ("adsagent-router",)
-    if _ADSAGENT.search(prompt):
-        return ("adsagent-router",)
-    return ()
+    skill = _workflow_route(prompt) or _channel_route(prompt)
+    return (skill,) if skill else ()

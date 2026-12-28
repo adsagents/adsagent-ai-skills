@@ -14,6 +14,14 @@ Pick the clearest visual for the user's question without re-querying data you al
   - `render_ad_previews`: Render fetched ads as visual creative preview cards when the user asks to inspect ad creatives/copy.
   - `render_ads_console`: Show an interactive ads console view when browsing campaigns, ad sets, and ads together.
 
+## Product KPI Cards Cover Every Ad Account
+
+Before you draw a product KPI card or product summary:
+
+1. Call `products_list` first, then total by `product_ref` across every ad account: query with `group_by=account` and no ad account filter.
+2. Never let the first or any single ad account in a batch result, such as `insights_query_batch_overview`, stand for the whole product. A card for one account must carry that account's name, not only the product name.
+3. List every account with spend on a multi-account card. Check each account's currency, show one subtotal per currency, and never add amounts in different currencies.
+
 ## Strict Data-Integrity & Freshness Callouts
 
 Every report, table, or chart MUST preserve exact server truth:

@@ -160,15 +160,21 @@ Prepare a copy of this winning ad into the target account with 5 adsets and a $5
 ```
 
 ```text
-After the bounded Ad read is complete, preserve each source ad_id and ad_account_id, deduplicate exact Ad names, and group the remaining Ads by my explicit language rules. For multiple distinct source Ads, use one copy_ad_quick_copy grouped_plan prepare. Show the paused-by-default structure, every settings_source_ad_id, budget, bid, and geo_targeting_override. Do not confirm until I explicitly approve; then use the returned token once and poll its task_ref to terminal.
+After the bounded Ad read is complete, preserve each source ad_id and ad_account_id, deduplicate exact Ad names, and group the remaining Ads by my explicit language rules. For multiple distinct source Ads, use one copy_ad_quick_copy grouped_plan prepare. Explicitly set each level to paused. Show the structure, every settings_source_ad_id, budget, bid, and geo_targeting_override. Do not confirm until I explicitly approve; then use the returned token once and poll its task_ref to terminal.
 
-For that grouped prepare, use creation_contract_version=3 and request_mode=grouped. Each destination Campaign uses campaigns[].campaign_name; each optional AdSet name uses adsets[].adset_name; each source selector uses ads[].source_ad_id; optional target Ad names use ads[].ad_name. Use the advertised naming fields and never emit bare name for a new request. If prepare returns adsagent_request_incomplete with invalid_fields, correct only those public fields and retry prepare once, never confirm automatically.
+For that grouped prepare, use creation_contract_version=3 and request_mode=grouped. Follow the live tool definitions for names and source selection. If prepare returns adsagent_request_incomplete with invalid_fields, correct only those public fields and retry prepare once, never confirm automatically.
 ```
 
 ```text
 For QuickCreate, check expires_at and confirm the single-use token within 15 minutes only after I approve the displayed summary. If confirm_token_invalid is returned, prepare again, show the fresh summary, and ask me again. Poll the returned task_ref with response_mode=compact. On no_create_permission, send me to /dashboard/assets/fb-users; never enable or modify customer permissions automatically.
 
 Append new AdSets and Ads to an existing Campaign with `append_mode=append-campaign` and `target_campaign_id`. Append Ads to an existing AdSet with `append_mode=append-adset`, `target_adset_id`, `execution.campaign_count=1`, and `execution.adset_count=1`; this creates no Campaign or AdSet and inherits the existing parent budget. Never send `append_mode=existing`, `existing_campaign_id`, `existing_adset_id`, or `product_ref` to QuickCreate. If prepare returns bounded `invalid_fields`, correct only those fields once, show the new summary, and obtain fresh explicit approval before confirm.
+
+Prepare a paused web launch. Show one Campaign budget for CBO or a budget per Ad Set for ABO. For EU/EEA targeting, check the DSA payor and beneficiary on my saved template. Follow the live tool definitions and ask before starting delivery.
+
+When adding an Ad Set, match the live CBO Campaign's bid strategy or use my explicit ABO bid. Show a parent lifetime budget as a total. Stop if my bid conflicts with the strategy.
+
+To swap media on an existing Ad, show me the exact library file and proposed Ad name before uploading. Keep the text and link unchanged.
 
 Always send `destination.type=web|app`: web uses `web_url`; app uses at least one of `app_id`, `store_url`, or `deep_link` and no `web_url`. To select this upload batch, call `creatives_list` with timezone-aware `created_from` (inclusive) and `created_to` (exclusive). At terminal status, require `result.create_reconciliation.reconciled=true` and report each `ad_name` plus available `selection_key`/`selection_keys` and `ad_id`. If `create_reconciliation.next_action` is present, call that exact bounded read once with `retry_write=false`; use the live delivery fields for current status, never to infer spend or replay the write. Claim exact zero only when `metrics_evidence.zero_proven=true`; otherwise report no observed metrics and say the exact amount is unproven. Treat `recovered_by_url_fallback` as compensated, not a reason to recreate.
 ```

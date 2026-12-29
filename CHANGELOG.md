@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Clarify Meta launch and copy defaults, grouped append, CBO and ABO bids,
+  lifetime budgets, EU/EEA disclosures, and in-place media changes. Use live
+  tool definitions for inputs.
 - Total Meta product KPI cards by `product_ref` across every ad account, list
   each account with spend, and never let one account stand for the product.
 - Locate repeated routing references before reading the matching skills.

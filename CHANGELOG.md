@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Align `meta-copy` skills and docs with current Meta MCP launch contracts:
+  clarify default creation/copy/clone statuses, `append-campaign` CBO/ABO bid
+  settlement and parent `lifetime` budget preservation, grouped copy append
+  (`grouped_plan.mode=new_ads`), in-place creative replacement parameters
+  (`ads_replace_creative_prepare`), and Web CBO, ABO, append, and EU DSA
+  examples.
 - Total Meta product KPI cards by `product_ref` across every ad account, list
   each account with spend, and never let one account stand for the product.
 - Locate repeated routing references before reading the matching skills.

@@ -4,23 +4,20 @@ For changing existing Meta Campaigns, Ad Sets, or Ads. Approval, `needs_input`, 
 
 ## Unified Update
 
-When advertised, prefer `entities_prepare_update`: one approval covers several entities of the same level (Campaign, Ad Set, or Ad; the schema states the limit). It handles status, name, budget, bid, schedule, spend cap, targeting, and frequency. For Ads (`level=ad`) it also edits creative text and link fields (title, body, description, link, caption, call to action, URL tags), including per-card carousel fields and candidate lists for flexible or multi-asset ads, sent without non-creative fields. It cannot replace creative media or change the Facebook Page.
+When advertised, prefer `entities_prepare_update` for changes at one level per approval. Keep Ad text and link edits separate from other changes. Check the live tool definitions for supported edits, including carousel cards and flexible ads. Media and Page changes need separate drafts.
 
 - The live schema is the authority for allowed fields; never invent a field or a level.
 - A batch may include accepted and excluded rows. Show both, including exclusion reasons; one rejected row does not erase the accepted rows. If every row is rejected, `needs_input` creates no approval.
 - Confirm once with the exact confirmation tool named in the prepare result, normally `operations_confirm_entity_update`. The service reads fields back after the write; consume `verification_result` first.
 - Use the per-level prepare tools in [creation-and-copy-contract.md](creation-and-copy-contract.md) only when this tool is not advertised or the level is not covered.
 
-## Reading And Changing Ad Copy, Creative Media, And Page
+## Change Ad copy, media, or Page
 
-- **Ad copy and destination URL**: before editing Ad text, read the current copy with `ads_get_copy` and show before and after. Prefer `entities_prepare_update` (`level=ad`). When `entities_prepare_update` does not cover the call, use `ads_update_copy_prepare` (`ad_account_id`, `ad_id`, plus at least one of `body`, `title`, or `description`; omit or pass null to preserve a field, pass `""` to clear it) or `ads_update_url_prepare` (`ad_account_id`, `ad_id`, `destination_url`).
-- **In-place creative media replacement (`ads_replace_creative_prepare`)**:
-  1. Call `creatives_list` to find the exact uploaded library file name (`creative_name`). Ambiguous or missing file names fail prepare; ask the user to disambiguate instead of guessing.
-  2. Call `ads_replace_creative_prepare` with `ad_account_id`, `ad_id`, `creative_name`, and optional `ad_name`. Omitting `ad_name` renames the Ad to `creative_name`; pass `ad_name` to keep or set another name.
-  3. The tool keeps the same `ad_id`, existing copy, CTA, Page, `url_tags`, and enhancement settings, supports uploaded image and video files (including cross-type image and video swaps when supported), performs no Meta write during prepare, and defers media upload until confirmation.
-  4. Show the before and after summary (ad name, creative, media kind, and Meta re-review impact), wait for explicit fresh approval, and confirm once with the exact confirmation tool named in the prepare result (normally `operations_confirm_ad_creative_replace`).
-- **In-place Page replacement (`ads_replace_page_prepare`)**: list candidate Pages with `accounts_list_eligible_pages`, pass `ad_account_id`, `ad_id`, `page_id`, and optional `ad_name` (also supports same-page creative rebuild for eligible delivery issues), and confirm once with the exact confirmation tool named in the prepare result (normally `operations_confirm_ad_page_replace`).
-- Every prepare-only remediation tool (`ads_update_copy_prepare`, `ads_replace_creative_prepare`, `ads_replace_page_prepare`, `ads_update_url_prepare`) is confirmed once with the exact confirmation tool named in the prepare result or its `next_action`, normally an `operations_confirm_*` tool (`operations_confirm_ad_copy_update`, `operations_confirm_ad_creative_replace`, `operations_confirm_ad_page_replace`, or `operations_confirm_ad_url_update`).
+- Read the current copy with `ads_get_copy` and show the proposed changes. Prefer `entities_prepare_update` for text and link edits, including calls to action and URL tags. For unsupported edits, use `ads_update_copy_prepare` or `ads_update_url_prepare`. For copy edits, omit unchanged text and use an empty string only to clear it.
+- Use `ads_replace_creative_prepare` for media swaps. Find the exact uploaded file name with `creatives_list`. Ask if the match is missing or ambiguous. Check that the requested image or video swap is supported, especially when switching types. The swap keeps the same Ad, copy, call to action, Page, URL tags, and enhancement settings. Specify the Ad name to keep it or choose another. Otherwise the file name becomes the Ad name. Show the name, media type, and possible Meta review before approval. Preparation makes no change on Meta. Upload waits for confirmation.
+- For a Page change, list eligible Pages with `accounts_list_eligible_pages`. Use `ads_replace_page_prepare` for the chosen Page or an eligible rebuild on the same Page.
+
+After fresh approval, confirm once with the exact confirmation tool named in the prepare result or its `next_action`. For a media swap this is normally `operations_confirm_ad_creative_replace`.
 
 ## Dry Run And Amount Guard
 

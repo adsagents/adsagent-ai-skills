@@ -8,23 +8,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CreationContractV3GuidanceTests(unittest.TestCase):
-    def test_meta_copy_contains_canonical_wrapped_examples(self) -> None:
+    def test_meta_copy_uses_live_definitions_for_single_and_grouped_copy(self) -> None:
         text = read_contract(ROOT, "skills/meta-copy/SKILL.md")
         for term in (
-            '"creation_contract_version":3',
-            '"request_mode":"single"',
-            '"request_mode":"grouped"',
-            '"source_ad_id"',
-            '"campaign_count"',
-            '"adset_count"',
-            '"ads_per_adset"',
-            '"grouped_plan"',
-            '"campaigns"',
-            '"adsets"',
-            '"ads"',
-            '"campaign_name"',
-            '"adset_name"',
-            '"ad_name"',
+            "creation_contract_version=3",
+            "live tool definitions",
+            "Use single copy",
+            "Grouped copy",
+            "Use the advertised name for each role",
             "adsagent://guide/creation-contract",
             "adsagent://guide/name-contract",
         ):

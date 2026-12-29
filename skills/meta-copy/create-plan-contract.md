@@ -22,20 +22,16 @@ separate groups when requested. Keep each selected creative in its intended grou
 Do not infer group size from a shorthand such as “121” when it conflicts with the
 user's stated counts; clarify the discrepancy before prepare.
 
-Creation is paused by default. Pass `activation={"requested":"active"}` only when
-the user explicitly asks to start delivery; if delivery intent is unclear, ask
-before prepare. Show the prepared tree, budget and currency (preserving `daily`
-versus `lifetime` period), bid strategy and cap, targeting, schedule, final
-statuses, and partial-completion policy together. One creation plan uses one
-approval and one confirmation, even with several groups.
+Creation is paused by default. Request activation only when the user explicitly
+asks to start delivery. Ask before preparing if intent is unclear. Show the tree,
+daily or lifetime budget and currency, bid strategy and cap, targeting, schedule,
+final statuses, and partial-completion policy together. One creation plan uses
+one approval and one confirmation, even with several groups.
 
-When appending Ad Sets to an existing Campaign (`append_mode=append-campaign`),
-a CBO parent owns the bid strategy and preserves its `daily` or `lifetime`
-budget period; an explicit `execution.bid` is checked live against that parent
-and rejected with `create_input_conflict` on mismatch. On an ABO parent, an
-explicit `execution.bid` overrides neighbouring Ad Sets; `bid_cap` and `cost_cap`
-require a cap amount, while `lowest_cost`, `target_roas`, and other non-cap
-strategies refuse a cap with `create_input_conflict`.
+For CBO, match the live Campaign bid strategy or inherit it. A conflict blocks
+approval. For ABO, an explicit bid takes precedence over neighbouring Ad Sets.
+Keep a lifetime total distinct from a daily amount. Follow the live tool
+definitions and the [append rules](creation-and-copy-contract.md).
 
 Before confirmation, use the advertised `campaigns_quick_create_revise` to change
 names, schedule, activation or an allowed creative/group selection. Do not deny
@@ -46,11 +42,11 @@ Revision keeps the original expiry.
 
 By default, complete groups follow the approved activation choice after a partial
 failure; failed groups are cleaned up. If the user prefers to keep complete groups
-paused or roll back all new objects, choose that policy (`activation.on_partial`)
-during prepare. In direct-create mode (approved `ACTIVE` objects created directly),
-partial failures do not pause or roll back already created objects, regardless of
-`on_partial`. Show what completed, what failed, what was cleaned up, and what
-remains unresolved. Unknown results never authorize replay. Follow the returned
+paused or roll back all new objects, choose that policy during prepare.
+If the user approves direct creation of active objects, a partial failure does
+not pause or roll back objects already created, regardless of that policy.
+Show what completed, what failed, what was cleaned up, and what remains
+unresolved. Unknown results never authorize replay. Follow the returned
 recovery action.
 
 When a resolved partial result permits a new attempt for missing groups, append

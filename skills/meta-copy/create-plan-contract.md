@@ -33,11 +33,18 @@ approval. For ABO, an explicit bid takes precedence over neighbouring Ad Sets.
 Keep a lifetime total distinct from a daily amount. Follow the live tool
 definitions and the [append rules](creation-and-copy-contract.md).
 
+In a web launch, each group can have its own bid, interest choice (inherit, broad,
+or a named interest pack), and landing page. Under CBO, all groups share one bid
+strategy but can have different caps or return floors. Before confirmation, check
+every group's returned choices with the user. For random interest packs, also show
+the assignment counts across the inheriting groups.
+
 Before confirmation, use the advertised `campaigns_quick_create_revise` to change
 names, schedule, activation or an allowed creative/group selection. Do not deny
 and recreate the draft for those edits. Show the revised summary and obtain
 approval of its current digest; the old digest no longer confirms it. A change
-to budget or targeting requires a new prepare, as do unsupported selection edits.
+to a bid, interest choice, landing page, budget or targeting requires a new prepare,
+as do unsupported selection edits.
 Revision keeps the original expiry.
 
 By default, complete groups follow the approved activation choice after a partial

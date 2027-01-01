@@ -84,7 +84,13 @@ To fetch known files by exact file name, pass `names` (1-50 exact names) to `cre
 
 For a new web Campaign, use one Campaign budget for CBO or Ad Set budgets for ABO. If groups have different budgets, give each group its own amount and omit the shared amount. A lifetime budget needs an end time with a time zone.
 
-Use the template bid strategy when no bid is specified, then fall back to lowest cost. Bid cap and cost cap need an amount from the user or template. Target ROAS needs a return floor on the template. Ask for missing information before preparing.
+Use the template bid strategy when no bid is specified, then fall back to lowest cost. Bid cap and cost cap need an amount from the user or template. Target ROAS needs a return floor, written as a multiplier: `2.0` means 2x. Take it from the user, for the whole launch or one group, or from the template. Reuse a template cap or floor only when the final strategy matches the template's. Ask for missing information before preparing.
+
+Each group can set its own bid, interests, and web landing page. Without its own choice, a group uses the launch or template setting.
+
+- **Bid:** A group that changes the strategy does not inherit the shared cap or floor. Set either a cap or a return floor, never both. Under CBO, every group must use the same strategy, but each can have its own cap or floor. Under ABO, strategies can differ.
+- **Interests:** A group can inherit, go broad, or use one saved interest pack by exact name. Broad removes the saved detailed targeting, such as interests and behaviors, and keeps the rest. Random packs apply only to inheriting groups. The server assigns them during prepare, and the summary counts the assignments across those groups.
+- **Landing page:** A group page replaces the shared page for that group only. App launches reject it. Messaging and profile-visit ads do not use it, so show the returned warning.
 
 - `append_mode=append-campaign` plus `target_campaign_id`.
 - `append_mode=append-adset` plus `target_adset_id`, `execution.campaign_count=1`, and `execution.adset_count=1`; it creates zero Campaigns and zero AdSets, creates the requested Ads only, and inherits the existing parent budget.
@@ -110,9 +116,18 @@ For a new grouped tree, choose a Campaign budget or set a budget for every Ad Se
 
 If the user omits its Campaign, AdSet, or template reference, stop before preparing. Ask for one concrete reference; never invent objective, budget, bid, app/pixel, placements, compliance, or naming settings.
 
-## EU/EEA targeting
+## EU/EEA, Euro area, and Global targeting
 
-Follow the live tool definitions for the DSA payor and beneficiary. QuickCreate uses the saved template. Check it with `templates_get`. After an authorized correction with `templates_update`, verify the saved template again. Do not override these details at launch. For Quick Copy, provide them for a single copy that creates Ad Sets or for each new Ad Set in grouped copy. Leave them unchanged when adding only Ads. Show both parties for approval.
+QuickCreate and Quick Copy need a DSA payor and beneficiary when a new Ad Set reaches the EU, the EEA, the Euro area, or a worldwide audience. A region or city inside a covered country also counts. Exclusions are subtracted first, so neither party is required when every covered country is excluded.
+
+Prepare fills each party separately, in this order:
+
+- **QuickCreate:** the saved template, then a matching existing Ad Set when adding Ad Sets to a Campaign, then the ad account's default in Meta.
+- **Quick Copy:** the user's value, then the source Ad Set, then the target ad account's default in Meta.
+
+Do not ask for a missing party before prepare has checked the account default. Prepare stops only when a party is still missing. If it reports that the account default could not be read, do not say that none exists. Prepare again or ask the user for the value.
+
+Follow the live tool definitions for the DSA payor and beneficiary. QuickCreate uses the saved template. Check it with `templates_get`. After an authorized correction with `templates_update`, verify the saved template again. Do not override these details at launch. For Quick Copy, provide them for a single copy that creates Ad Sets or for each new Ad Set in grouped copy. Leave them unchanged when adding only Ads. Show both parties and their returned source for approval. A mixed source means that the values came from more than one place.
 
 ## Delivery And Recovery
 

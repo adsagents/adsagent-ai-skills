@@ -79,6 +79,53 @@ def test_dsa_responsibility_follows_the_live_tool_definition() -> None:
     assert "live tool definitions" in contract
 
 
+def test_group_choices_and_roas_multiplier_reach_approval() -> None:
+    contract = _read("skills/meta-copy/creation-and-copy-contract.md")
+    for rule in (
+        "`2.0` means 2x",
+        "Each group can set its own bid, interests, and web landing page",
+        "does not inherit the shared cap or floor",
+        "Under CBO, every group must use the same strategy",
+        "Random packs apply only to inheriting groups",
+        "App launches reject it",
+    ):
+        assert rule in contract
+    assert "Target ROAS needs a return floor on the template" not in contract
+
+    plan = " ".join(_read("skills/meta-copy/create-plan-contract.md").split())
+    assert "each group can have its own bid, interest choice" in plan
+    assert "assignment counts across the inheriting groups" in plan
+    for path in ("skills/meta-copy/approval-card-guide.md", "docs/output-contract.md"):
+        text = _read(path)
+        assert "each group's own bid, interest choice" in text, path
+        assert "web landing page" in text, path
+        assert "assignment counts" in text, path
+
+
+def test_dsa_covers_global_targeting_and_account_defaults() -> None:
+    contract = _read("skills/meta-copy/creation-and-copy-contract.md")
+    for rule in (
+        "## EU/EEA, Euro area, and Global targeting",
+        "neither party is required when every covered country is excluded",
+        "then the ad account's default in Meta",
+        "then the source Ad Set, then the target ad account's default in Meta",
+        "Prepare stops only when a party is still missing",
+        "do not say that none exists",
+        "Show both parties and their returned source for approval",
+    ):
+        assert rule in contract
+    for path in (
+        "skills/meta-copy/approval-card-guide.md",
+        "docs/examples.md",
+        "docs/faq.md",
+        "docs/output-contract.md",
+    ):
+        text = _read(path)
+        assert "EU/EEA, Euro area, or Global targeting" in text, path
+        paragraph = next(line for line in text.splitlines() if "Euro area, or Global" in line)
+        assert "payor" in paragraph and "beneficiary" in paragraph and "source" in paragraph, path
+
+
 def test_public_launch_guides_exclude_json_requests_and_parameter_inventories() -> None:
     launch_key = re.compile(
         r'"(?:creation_contract_version|request_mode|grouped_plan|execution|'

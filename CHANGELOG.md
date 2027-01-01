@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Explain per-group bids, interests, and landing pages for Meta web launches,
+  target ROAS floors as multipliers, and random interest pack counts.
+- Extend Meta DSA guidance to Euro area and Global targeting. Cover exclusions,
+  ad account defaults, and the source shown for approval.
 - Clarify Meta launch and copy defaults, grouped append, CBO and ABO bids,
   lifetime budgets, EU/EEA disclosures, and in-place media changes. Use live
   tool definitions for inputs.

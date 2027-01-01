@@ -8,7 +8,7 @@ Public skill pack and plugin for AdsAgent tri-channel hosted MCP: Meta, Google A
 
 **Install:**
 
-- **Claude plugin:** `claude plugin marketplace add adsagents/adsagent-ai-skills` then `claude plugin install adsagent@adsagent`
+- **Claude plugin:** install from the [Claude Plugin Directory](https://claude.ai/customize/plugins/id/a02a8340-3c2e-4462-ad15-782acd4f3eda@anthropic-plugin-directory), or run `claude plugin marketplace add adsagents/adsagent-ai-skills` then `claude plugin install adsagent@adsagent`
 - **Cursor plugin:** install AdsAgent from Cursor Marketplace when listed; otherwise use Cursor MCP settings with the hosted URL (`.cursor-plugin/` + `mcp.json` are in this repo)
 - **Dashboard fallback:** AdsAgent dashboard -> Settings -> MCP Access -> Copy install prompt (clients without plugin support)
 
@@ -16,7 +16,7 @@ Public skill pack and plugin for AdsAgent tri-channel hosted MCP: Meta, Google A
 
 | Client | How it uses this repo | Status |
 | --- | --- | --- |
-| **Claude** (Code, Desktop, Cowork) | `adsagent` plugin from this repository root: `skills/` plus `.mcp.json` OAuth MCP URLs | Listed in the Claude plugin directory; also installable from this repo's marketplace |
+| **Claude** (Code, Desktop, Cowork) | `adsagent` plugin from this repository root: `skills/` plus `.mcp.json` OAuth MCP URLs | Listed in the [Claude Plugin Directory](https://claude.ai/customize/plugins/id/a02a8340-3c2e-4462-ad15-782acd4f3eda@anthropic-plugin-directory); also installable from this repo's marketplace |
 | **ChatGPT** | The same `skills/<name>/SKILL.md` Agent Skills folders, plus a connection to the three hosted MCP endpoints | Skills supported |
 | **Codex** | Plugin marketplace (`codex plugin marketplace add adsagents/adsagent-ai-skills`) or a plain skills clone | Submitted |
 | **Cursor** | `.cursor-plugin/` + `mcp.json` | Current version listed on Cursor Directory and MCP Market |
@@ -40,7 +40,7 @@ Skills describe client-independent behavior. Install steps differ per client and
 
 **Privacy:** [AdsAgent Privacy Policy](https://adsagent.md/privacy)
 
-Also listed on [Product Hunt](https://www.producthunt.com/products/adsagent), [Cursor Directory](https://cursor.directory/plugins/adsagent-meta-mcp), and [MCP Market](https://mcpmarket.com/zh/server/adsagent-ai-skills).
+Also listed on [Claude Plugin Directory](https://claude.ai/customize/plugins/id/a02a8340-3c2e-4462-ad15-782acd4f3eda@anthropic-plugin-directory), [Product Hunt](https://www.producthunt.com/products/adsagent), [Cursor Directory](https://cursor.directory/plugins/adsagent-meta-mcp), and [MCP Market](https://mcpmarket.com/zh/server/adsagent-ai-skills).
 
 Current contract version: `0.7.90`. The plugin slug is `adsagent` (marketplace key `adsagent`).
 

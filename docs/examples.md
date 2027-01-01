@@ -170,7 +170,11 @@ For QuickCreate, check expires_at and confirm the single-use token within 15 min
 
 Append new AdSets and Ads to an existing Campaign with `append_mode=append-campaign` and `target_campaign_id`. Append Ads to an existing AdSet with `append_mode=append-adset`, `target_adset_id`, `execution.campaign_count=1`, and `execution.adset_count=1`; this creates no Campaign or AdSet and inherits the existing parent budget. Never send `append_mode=existing`, `existing_campaign_id`, `existing_adset_id`, or `product_ref` to QuickCreate. If prepare returns bounded `invalid_fields`, correct only those fields once, show the new summary, and obtain fresh explicit approval before confirm.
 
-Prepare a paused web launch. Show one Campaign budget for CBO or a budget per Ad Set for ABO. For EU/EEA targeting, check the DSA payor and beneficiary on my saved template. Follow the live tool definitions and ask before starting delivery.
+Prepare a paused web launch. Show one Campaign budget for CBO or a budget per Ad Set for ABO. For EU/EEA, Euro area, or Global targeting, check my saved template and then the ad account's default DSA payor and beneficiary. Show both parties and their source. Follow the live tool definitions and ask before starting delivery.
+
+Prepare a paused web launch with three groups and a budget per Ad Set. Use target ROAS with a 2x floor for the first group, a cost cap for the second, and lowest cost for the third. Keep the template interests in the first group, go broad in the second, and use my named interest pack in the third. Give each group its own landing page. Show every group's final settings before I approve.
+
+Prepare a paused web launch with one Campaign budget and target ROAS for both groups. Use a 2x floor for the first group and 1.5x for the second.
 
 When adding an Ad Set, match the live CBO Campaign's bid strategy or use my explicit ABO bid. Show a parent lifetime budget as a total. Stop if my bid conflicts with the strategy.
 
